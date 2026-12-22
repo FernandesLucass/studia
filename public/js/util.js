@@ -17,3 +17,9 @@ export async function carregar() {
 
 // todos os arquivos contam para concluir a pasta
 export const principais = lista => lista;
+
+// iniciada = marcada como vista, ou vídeo com mais de 1 segundo reproduzido
+export const iniciada = k => {
+  const d = estado.progresso[k];
+  return !!d && (d.visto || d.pos > 1);
+};

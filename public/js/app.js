@@ -1,14 +1,14 @@
 // Decide qual tela mostrar e controla o tema.
-import { el, estado, carregar, enviar, info } from './util.js';
+import { el, estado, carregar, info, salvar } from './util.js';
 import { inicio } from './inicio.js';
 import { arvore } from './arvore.js';
 import { player } from './player.js';
 import { divisor } from './divisor.js';
-import { nomeDe } from './util.js';
 import { icone } from './icones.js';
-import { tela } from './telas.js';
 import { atualizarLateral } from './lateral.js';
-import { salvar } from './util.js';
+import { titulo } from './meta.js';
+import { personalizar } from './personalizar.js';
+import { tela, ir } from './telas.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
 
@@ -18,42 +18,49 @@ document.getElementById('tema').onclick = () => {
   document.startViewTransition ? document.startViewTransition(trocar) : trocar();
 };
 
+// botões do topo na tela do curso
+function ferramentas(curso) {
+  const botao = (nome, dica, ativo, aoClicar) => el('button', {
+    className: 'ferramenta' + (ativo ? ' ativo' : ''), title: dica,
+    onclick: e => aoClicar(e.currentTarget.classList.toggle('ativo'))
+  }, icone(nome));
+
+  document.getElementById('ferramentas').append(
+    botao('favorito', 'Favoritar curso', !!info(curso).fav, sim => { info(curso).fav = sim; salvar(curso); }),
+    botao('editar', 'Editar curso', false, () => location.hash = encodeURIComponent('editar:' + curso)),
+    botao('painel', 'Mostrar/esconder lista', !!localStorage.semLateral, esconder => {
+      html.classList.toggle('sem-lateral', esconder);
+      localStorage.semLateral = esconder ? '1' : '';
+    }));
+}
+
 function sala(curso) {
   const lista = estado.cursos.get(curso), palco = el('section', { className: 'palco' });
   const primeira = lista.includes(estado.abrir) ? estado.abrir : lista.find(k => !info(k).visto) || lista[0] || '';
   const menu = arvore(curso, lista, primeira, k => player(palco, k, menu.marcar));
-  menu.nav.append(el('p', {}, el('button', { textContent: 'Remover curso da biblioteca', onclick: async () => {
-    await enviar('/api/cursos', { pasta: curso, remover: true }); await carregar(); location.hash = '';
-  } })));
-    const botao = (nome, titulo, ativo, aoClicar) => {
-    const b = el('button', { className: 'ferramenta' + (ativo ? ' ativo' : ''), title: titulo,
-      onclick: () => aoClicar(b.classList.toggle('ativo')) }, icone(nome));
-    return b;
-  };
-  document.getElementById('ferramentas').append(
-    botao('favorito', 'Favoritar curso', !!info(curso).fav, sim => { info(curso).fav = sim; salvar(curso); }),
-    botao('editar', 'Editar curso (em breve)', false, () => {}),
-    botao('painel', 'Mostrar/esconder lista', !!localStorage.semLateral, esconder => {
-      html.classList.toggle('sem-lateral', esconder);
-      localStorage.semLateral = esconder ? '1' : '';
-    }));(
-    botao('favorito', 'Favoritar (em breve)'),
-    botao('editar', 'Editar curso (em breve)'),
-    botao('painel', 'Mostrar/esconder lista', () => localStorage.semLateral = html.classList.toggle('sem-lateral') ? '1' : ''));
-    app.replaceChildren(el('div', { className: 'sala' }, palco, divisor(), menu.nav));
-  if (primeira) player(palco, primeira, menu.marcar); else palco.textContent = 'Essa pasta não tem aulas.';
+  ferramentas(curso);
+  app.replaceChildren(el('div', { className: 'sala' }, palco, divisor(), menu.nav));
+  if (primeira) player(palco, primeira, menu.marcar);
+  else palco.textContent = 'Essa pasta não tem aulas.';
 }
+
 function rota() {
   const id = decodeURIComponent(location.hash.slice(1));
-  document.getElementById('ferramentas').replaceChildren();
-  html.classList.toggle('na-sala', estado.cursos.has(id));
-  html.classList.toggle('sem-lateral', !!localStorage.semLateral);
-    document.getElementById('titulo').textContent = estado.cursos.has(id) ? nomeDe(id) : '';
   const nome = id.startsWith('tela:') ? id.slice(5) : '';
-  if (estado.cursos.has(id)) { sala(id); estado.abrir = null; }
+  const editado = id.startsWith('editar:') ? id.slice(7) : '';
+  const naSala = estado.cursos.has(id);
+
+  document.getElementById('ferramentas').replaceChildren();
+  document.getElementById('titulo').textContent = naSala ? titulo(id) : '';
+  html.classList.toggle('na-sala', naSala);
+  html.classList.toggle('sem-lateral', !!localStorage.semLateral);
+
+  if (estado.cursos.has(editado)) personalizar(app, editado, false, () => ir(editado, null), true);
+  else if (naSala) { sala(id); estado.abrir = null; }
   else if (nome) tela(nome, app);
   else inicio(app);
-  atualizarLateral(estado.cursos.has(id) ? null : nome);
+  atualizarLateral(naSala ? null : nome);
 }
+
 onhashchange = rota;
 carregar().then(rota).catch(e => { console.error(e); app.textContent = 'Não consegui ler a biblioteca. Veja o terminal.'; });

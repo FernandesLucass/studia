@@ -1,5 +1,5 @@
 // Barra de navegação da esquerda.
-import { el, estado, nomeDe, feitos } from './util.js';
+import { el, estado, nomeDe, feitos, iniciada } from './util.js';
 import { icone } from './icones.js';
 import { ir } from './telas.js';
 
@@ -37,11 +37,12 @@ export function atualizarLateral(tela) {
     if (document.activeElement === busca) abrir(true); // digitando na busca: não recolhe
     else padrao();
   menu.querySelectorAll('a').forEach(a => a.classList.toggle('ativo', a.dataset.tela === tela));
-  const vistos = [...estado.cursos].map(([curso, lista]) => {
     const em = k => estado.progresso[k]?.em || 0;
-    const ultima = lista.reduce((a, b) => em(b) > em(a) ? b : a, lista[0]);
-    return { curso, lista, ultima, em: ultima ? em(ultima) : 0 };
-  }).filter(x => x.em).sort((a, b) => b.em - a.em).slice(0, 3);
+    const vistos = [...estado.cursos].map(([curso, lista]) => {
+      const feitas = lista.filter(iniciada);
+      const ultima = feitas.reduce((a, b) => em(b) > em(a) ? b : a, feitas[0]);
+      return { curso, lista, ultima };
+    }).filter(x => x.ultima).sort((a, b) => em(b.ultima) - em(a.ultima)).slice(0, 3);
   recentes.replaceChildren(el('small', { className: 'rotulo', textContent: 'Recente' }),
     ...vistos.map(({ curso, lista, ultima }) => {
       const anel = el('span', { className: 'anel' });

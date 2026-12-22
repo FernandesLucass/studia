@@ -8,6 +8,7 @@ const json = (res, obj) => res.writeHead(200, { 'Content-Type': 'application/jso
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
 const notas = require('./notas');
+const { escolherPasta } = require('./seletor');
 
 async function corpo(req) {
   if (req.headers['content-type'] !== 'application/json') throw new Error('tipo inválido');
@@ -42,6 +43,23 @@ module.exports = async (req, res) => {
     if (apagar) notas.apagar(chave, apagar); else notas.salvar(chave, nota);
     return json(res, {});
   }
+    if (url.pathname === '/api/capa') {
+    const pastaCapas = path.join(__dirname, '..', 'capas');
+    const arq = path.join(pastaCapas, require('crypto').createHash('sha1').update(p || '').digest('hex') + '.jpg');
+    if (req.method !== 'POST') return enviar(req, res, arq);
+    const { imagem } = await corpo(req);
+    fs.mkdirSync(pastaCapas, { recursive: true });
+    fs.writeFileSync(arq, Buffer.from(imagem.split(',')[1], 'base64'));
+    return json(res, {});
+  }
+    if (rota === 'POST /api/escolher-pasta') { await corpo(req); return json(res, await escolherPasta()); }
+    if (rota === 'POST /api/reiniciar') {
+      const { pasta } = await corpo(req);
+      if (!dados.cursos.includes(pasta)) return res.writeHead(403).end();
+      for (const [k, v] of Object.entries(dados.progresso))
+        if (k.startsWith(pasta + path.sep)) Object.assign(v, { visto: false, pos: 0, em: 0 });
+      gravar(); return json(res, {});
+    }
     if (url.pathname === '/arquivo') {
     const alvo = path.resolve(p || '');
     if (!dados.cursos.some(c => dentro(c, alvo))) return res.writeHead(403).end();

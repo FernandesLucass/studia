@@ -28,3 +28,5 @@ Object.assign(DESENHOS, {
   config: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.500"/><circle cx="15" cy="17" r="2.500"/>',
   fogo: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 2 3 2 3s3-3 2-8z"/>'
 });
+DESENHOS.vassoura = '<path d="M14 10l6-7M9 9l6 6M9 9l-6 8c2 3 5 4 8 4l4-6M7 16l3 3"/>';
+DESENHOS.ordem = '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>';
