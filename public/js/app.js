@@ -6,6 +6,9 @@ import { player } from './player.js';
 import { divisor } from './divisor.js';
 import { nomeDe } from './util.js';
 import { icone } from './icones.js';
+import { tela } from './telas.js';
+import { atualizarLateral } from './lateral.js';
+import { salvar } from './util.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
 
@@ -28,7 +31,7 @@ function sala(curso) {
     return b;
   };
   document.getElementById('ferramentas').append(
-    botao('favorito', 'Favoritar (em breve)', false, () => {}),
+    botao('favorito', 'Favoritar curso', !!info(curso).fav, sim => { info(curso).fav = sim; salvar(curso); }),
     botao('editar', 'Editar curso (em breve)', false, () => {}),
     botao('painel', 'Mostrar/esconder lista', !!localStorage.semLateral, esconder => {
       html.classList.toggle('sem-lateral', esconder);
@@ -46,7 +49,11 @@ function rota() {
   html.classList.toggle('na-sala', estado.cursos.has(id));
   html.classList.toggle('sem-lateral', !!localStorage.semLateral);
     document.getElementById('titulo').textContent = estado.cursos.has(id) ? nomeDe(id) : '';
-  estado.cursos.has(id) ? sala(id) : inicio(app);
+  const nome = id.startsWith('tela:') ? id.slice(5) : '';
+  if (estado.cursos.has(id)) { sala(id); estado.abrir = null; }
+  else if (nome) tela(nome, app);
+  else inicio(app);
+  atualizarLateral(estado.cursos.has(id) ? null : nome);
 }
 onhashchange = rota;
 carregar().then(rota).catch(e => { console.error(e); app.textContent = 'Não consegui ler a biblioteca. Veja o terminal.'; });

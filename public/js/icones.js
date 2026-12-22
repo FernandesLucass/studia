@@ -19,3 +19,12 @@ export const pular = alvo => alvo.animate(
   { duration: 350, easing: 'ease' });
 
 DESENHOS.lixeira = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>';
+Object.assign(DESENHOS, {
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  busca: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+  casa: '<path d="M4 11l8-7 8 7v9H4z"/>',
+  anotacao: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  grafico: '<path d="M5 20v-8M12 20V5M19 20v-11M3 20h18"/>',
+  config: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.500"/><circle cx="15" cy="17" r="2.500"/>',
+  fogo: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 2 3 2 3s3-3 2-8z"/>'
+});

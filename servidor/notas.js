@@ -37,3 +37,4 @@ function apagar(k, id) {
   gravar();
 }
 module.exports = { ler, salvar, apagar };
+module.exports = { ler, salvar, apagar, todas: () => notas };

@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
   }
     if (rota === 'GET /api/duracoes')
     return dados.cursos.includes(p) ? json(res, await duracoes(escanear(p))) : res.writeHead(403).end();
-    if (rota === 'GET /api/notas') return json(res, notas.ler(p));
+    if (rota === 'GET /api/notas') return json(res, p ? notas.ler(p) : notas.todas());
     if (rota === 'POST /api/notas') {
     const { chave, nota, apagar } = await corpo(req);
     if (apagar) notas.apagar(chave, apagar); else notas.salvar(chave, nota);
