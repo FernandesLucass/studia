@@ -36,5 +36,4 @@ function apagar(k, id) {
   notas[k] = ler(k).filter(n => n.id !== id);
   gravar();
 }
-module.exports = { ler, salvar, apagar };
 module.exports = { ler, salvar, apagar, todas: () => notas };
