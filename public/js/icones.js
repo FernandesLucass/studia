@@ -17,3 +17,5 @@ export const icone = nome => el('span', { className: 'icone ' + nome,
 export const pular = alvo => alvo.animate(
   [{ transform: 'scale(.4)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
   { duration: 350, easing: 'ease' });
+
+DESENHOS.lixeira = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>';

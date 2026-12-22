@@ -1,37 +1,64 @@
-// Comentários gerais ou presos a um momento do vídeo (começando com @).
-import { el, info, tipo, salvar } from './util.js';
-const tempo = s => [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+// Lista de comentários em blocos, com editar e apagar.
+import { el, tipo, enviar } from './util.js';
+import { icone } from './icones.js';
+import { criarEditor, limpar, tempo, segundos, MOMENTO } from './editor.js';
 
-export function comentarios(palco, k, m) {
-  const d = info(k), temTempo = tipo(k)[1] === 'video';
-  const lista = el('div');
-  const texto = el('input', { placeholder: temTempo
-    ? 'Escreva um comentário. Comece com @ para marcar o tempo do vídeo (Enter salva)'
-    : 'Escreva um comentário (Enter salva)' });
-  let marcado = null;
+// troca cada "@2:35" do texto por um botão clicável
+function ligar(raiz, m) {
+  const busca = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), textos = [];
+  while (busca.nextNode()) textos.push(busca.currentNode);
+  for (const no of textos) {
+    const partes = no.textContent.split(MOMENTO);
+    if (partes.length < 2) continue;
+    no.replaceWith(...partes.map((p, i) => i % 2
+      ? el('button', { className: 'momento', textContent: p, onclick: () => m.currentTime = segundos(p) })
+      : p));
+  }
+}
 
-  const desenhar = () => lista.replaceChildren(...d.notas.map(n => {
-    const p = el('p');
-    if (temTempo && n.t != null)
-      p.append(el('button', { className: 'momento', textContent: '@ ' + tempo(n.t), onclick: () => m.currentTime = n.t }));
-    p.append(n.txt);
-    return p;
-  }));
+// o HTML de uma nota, inclusive das antigas (texto puro e tempo separado)
+function conteudo(n, temTempo) {
+  let html = n.html != null ? limpar(n.html) : el('div', { textContent: n.txt }).innerHTML;
+  if (temTempo && n.t != null && !MOMENTO.test(html)) html = '@' + tempo(n.t) + ' ' + html;
+  return html;
+}
 
-  // guarda o tempo no instante em que o @ é digitado
-  texto.oninput = () => {
-    if (!temTempo || !texto.value.startsWith('@')) marcado = null;
-    else marcado ??= m.currentTime;
+export async function comentarios(palco, k, m) {
+  const temTempo = tipo(k)[1] === 'video';
+  const lista = el('div', { className: 'notas' });
+  const carregar = async () => {
+    const notas = await (await fetch('/api/notas?p=' + encodeURIComponent(k))).json();
+    lista.replaceChildren(...notas.map(bloco));
   };
-  texto.onkeydown = e => {
-    if (e.key !== 'Enter') return;
-    const txt = (marcado === null ? texto.value : texto.value.slice(1)).trim();
-    if (!txt) return;
-    d.notas.push({ t: marcado, txt });
-    d.notas.sort((a, b) => (a.t ?? -1) - (b.t ?? -1));
-    texto.value = ''; marcado = null; salvar(k); desenhar();
-  };
+  const mandar = async dados => { await enviar('/api/notas', { chave: k, ...dados }); await carregar(); };
 
-  palco.append(el('div', {}, el('div', { className: 'barra' }, texto), lista));
-  desenhar();
+  function bloco(n) {
+    const html = conteudo(n, temTempo);
+    const texto = el('div', { className: 'texto', innerHTML: html });
+    if (temTempo) ligar(texto, m);
+
+    const lapis = el('button', { title: 'Editar', onclick: () => {
+      const edicao = criarEditor({ m, temTempo, inicial: html,
+        aoSalvar: nota => mandar({ nota: { ...nota, id: n.id } }),
+        aoCancelar: () => item.replaceWith(bloco(n)) });
+      item.replaceChildren(edicao.caixa);
+      item.className = 'editando';
+      edicao.focar();
+    } }, icone('editar'));
+
+    const lixeira = el('button', { className: 'lixeira', title: 'Apagar', onclick: () => {
+      const confirmar = el('button', { className: 'apagar', textContent: 'Apagar?',
+        onclick: () => mandar({ apagar: n.id }),
+        onblur: () => confirmar.replaceWith(lixeira) });
+      lixeira.replaceWith(confirmar);
+      confirmar.focus();
+    } }, icone('lixeira'));
+
+    const item = el('div', { className: 'nota' }, texto, el('div', { className: 'opcoes' }, lapis, lixeira));
+    return item;
+  }
+
+  const novo = criarEditor({ m, temTempo, aoSalvar: nota => mandar({ nota }) });
+  palco.append(el('div', {}, novo.caixa, lista));
+  await carregar();
 }

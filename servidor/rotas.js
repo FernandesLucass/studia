@@ -7,6 +7,7 @@ const dentro = (raiz, alvo) => alvo.startsWith(path.join(raiz, path.sep));
 const json = (res, obj) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(obj));
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
+const notas = require('./notas');
 
 async function corpo(req) {
   if (req.headers['content-type'] !== 'application/json') throw new Error('tipo inválido');
@@ -35,6 +36,12 @@ module.exports = async (req, res) => {
   }
     if (rota === 'GET /api/duracoes')
     return dados.cursos.includes(p) ? json(res, await duracoes(escanear(p))) : res.writeHead(403).end();
+    if (rota === 'GET /api/notas') return json(res, notas.ler(p));
+    if (rota === 'POST /api/notas') {
+    const { chave, nota, apagar } = await corpo(req);
+    if (apagar) notas.apagar(chave, apagar); else notas.salvar(chave, nota);
+    return json(res, {});
+  }
     if (url.pathname === '/arquivo') {
     const alvo = path.resolve(p || '');
     if (!dados.cursos.some(c => dentro(c, alvo))) return res.writeHead(403).end();
