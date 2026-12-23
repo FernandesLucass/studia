@@ -6,13 +6,13 @@ import { capa, titulo, metaDe, duracoes, horas } from './meta.js';
 import { personalizar } from './personalizar.js';
 import { confirmar } from './dialogo.js';
 import { ordenar, menuOrdem } from './ordenar.js';
+import { cartao, porcento, linha } from './cartao.js';
+import { criarFiltros } from './filtros.js';
 
 let filtro = 'Todos';
 const vistoEm = k => estado.progresso[k]?.em || 0;
 const situacao = l => l.length && feitos(l) === l.length ? 'Concluído'
     : l.some(iniciada) ? 'Em andamento' : 'Não iniciado';
-const porcento = l => l.length ? Math.floor(feitos(l) / l.length * 100) : 0;
-const linha = l => el('progress', { value: feitos(l), max: l.length || 1 });
 
 function continuar() {
   const todas = [...estado.cursos].flatMap(([curso, lista]) => lista.map(k => ({ curso, lista, k })));
@@ -38,34 +38,14 @@ function continuar() {
 
 export function inicio(app) {
   const h = new Date().getHours();
-  const grade = el('div', { className: 'grade' }), pilula = el('span', { className: 'pilula' });
-  const nomes = ['Todos', 'Em andamento', 'Não iniciado', 'Concluído'];
-  const botoes = nomes.map(f => el('button', { textContent: f, onclick: () => trocar(f) }));
-  const filtros = el('div', { className: 'filtros' }, pilula, ...botoes);
-
-  // leva o destaque até o filtro escolhido
-  const mover = () => {
-    const b = botoes[nomes.indexOf(filtro)];
-    pilula.style.width = b.offsetWidth + 'px';
-    pilula.style.height = b.offsetHeight + 'px';
-    pilula.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
-    botoes.forEach(x => x.classList.toggle('ativo', x === b));
-  };
+  const grade = el('div', { className: 'grade' });
   const listar = () => {
     const cartoes = ordenar(estado.cursos).filter(([, l]) => filtro === 'Todos' || situacao(l) === filtro)
-      .map(([c, l]) => el('button', { className: 'cartao', onclick: () => ir(c, null) }, capa(c), linha(l),
-        el('small', { textContent: `${porcento(l)}% · ${feitos(l)} de ${l.length}` + (metaDe(c).topico ? ' · ' + metaDe(c).topico : '') })));
+      .map(([c, l]) => cartao(c, l, { topico: metaDe(c).topico || '' }));
     grade.replaceChildren(...(cartoes.length ? cartoes : [el('p', { textContent: 'Nenhum curso aqui.' })]));
   };
-  const trocar = f => {
-    if (f === filtro) return;
-    const lado = nomes.indexOf(f) > nomes.indexOf(filtro) ? 1 : -1;
-    filtro = f;
-    pilula.classList.add('anima');
-    mover(); listar();
-    grade.animate([{ opacity: 0, transform: `translateX(${lado * 60}px)` }, { opacity: 1, transform: 'none' }],
-      { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
-  };
+  const filtros = criarFiltros(['Todos', 'Em andamento', 'Não iniciado', 'Concluído'], filtro, grade,
+    nome => { filtro = nome; listar(); });
   listar();
   app.replaceChildren(el('div', { className: 'inicio home' },
     el('div', { className: 'topo' },
@@ -75,9 +55,9 @@ export function inicio(app) {
         el('small', { textContent: estado.cursos.size ? 'O que você vai aprender hoje?' : 'Adicione o seu primeiro curso.' })),
       el('button', { className: 'principal', textContent: '+ Adicionar curso', onclick: () => escolher(app) })),
     continuar(),
-    el('div', { className: 'topo' }, el('h2', { textContent: 'Biblioteca' }), filtros, menuOrdem(listar)), grade));
-    mover();
-  }
+    el('div', { className: 'topo' }, el('h2', { textContent: 'Biblioteca' }), filtros.bloco, menuOrdem(listar)), grade));
+  filtros.mover();
+}
 
 async function importar(app, pasta) {
   if (estado.cursos.has(pasta)) {

@@ -1,4 +1,4 @@
-// Telas de busca, favoritos, anotações e as que ainda virão.
+// Telas de busca, anotações e as que ainda virão.
 import { el, estado, nomeDe } from './util.js';
 import { limpar } from './editor.js';
 
@@ -42,11 +42,10 @@ async function anotacoes(corpo, recentes) {
 }
 
 export function tela(nome, app) {
-  const titulos = { busca: 'Buscar', favoritos: 'Favoritos', anotacoes: 'Anotações', progresso: 'Progresso', config: 'Configurações' };
+  const titulos = { busca: 'Buscar', anotacoes: 'Anotações', progresso: 'Progresso', config: 'Configurações' };
   const corpo = el('div');
   app.replaceChildren(el('div', { className: 'inicio' }, el('h1', { textContent: titulos[nome] || 'Studia' }), corpo));
   if (nome === 'busca') corpo.append(...filtrar(c => simples(nomeDe(c)).includes(simples(estado.termo || ''))));
-  else if (nome === 'favoritos') corpo.append(...filtrar(c => estado.progresso[c]?.fav));
   else if (nome === 'anotacoes') {
     const lista = el('div');
     corpo.append(el('div', { className: 'barra' },

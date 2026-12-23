@@ -9,6 +9,7 @@ import { atualizarLateral } from './lateral.js';
 import { titulo } from './meta.js';
 import { personalizar } from './personalizar.js';
 import { tela, ir } from './telas.js';
+import { favoritos } from './favoritos.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
 
@@ -57,6 +58,7 @@ function rota() {
 
   if (estado.cursos.has(editado)) personalizar(app, editado, false, () => ir(editado, null), true);
   else if (naSala) { sala(id); estado.abrir = null; }
+  else if (nome === 'favoritos') favoritos(app);
   else if (nome) tela(nome, app);
   else inicio(app);
   atualizarLateral(naSala ? null : nome);
