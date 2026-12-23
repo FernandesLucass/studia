@@ -35,7 +35,13 @@ module.exports = async (req, res) => {
   }
   if (rota === 'POST /api/progresso') {
     const { chave, valor } = await corpo(req);
+    banco.registrarVista(chave, !!valor.visto);
     banco.salvarProgresso(chave, valor); return json(res, {});
+  }
+  if (rota === 'GET /api/estudo') return json(res, banco.estudo());
+  if (rota === 'POST /api/estudo') {
+    const { chave, segundos } = await corpo(req);
+    banco.somarEstudo(chave, segundos); return json(res, {});
   }
   if (rota === 'POST /api/reiniciar') {
     const { pasta } = await corpo(req);

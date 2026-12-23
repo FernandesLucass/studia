@@ -11,6 +11,7 @@ import { personalizar } from './personalizar.js';
 import { tela, ir } from './telas.js';
 import { favoritos } from './favoritos.js';
 import { anotacoes } from './anotacoes.js';
+import { progresso } from './progresso.js';
 import { vazio } from './vazio.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
@@ -64,6 +65,7 @@ function rota() {
   else if (naSala) { sala(id); estado.abrir = null; }
   else if (nome === 'favoritos') favoritos(app);
   else if (nome === 'anotacoes') anotacoes(app);
+  else if (nome === 'progresso') progresso(app);
   else if (nome) tela(nome, app);
   else inicio(app);
   atualizarLateral(naSala ? null : nome);

@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS aulas(curso_id INTEGER, caminho TEXT, visto INTEGER, 
   PRIMARY KEY(curso_id, caminho));
 CREATE TABLE IF NOT EXISTS notas(id TEXT PRIMARY KEY, curso_id INTEGER, caminho TEXT, t REAL, html TEXT, txt TEXT,
   criada_em TEXT, editada_em TEXT);
-CREATE TABLE IF NOT EXISTS duracoes(arquivo TEXT PRIMARY KEY, segundos REAL);`);
+CREATE TABLE IF NOT EXISTS duracoes(arquivo TEXT PRIMARY KEY, segundos REAL);
+CREATE TABLE IF NOT EXISTS estudo(dia TEXT, curso_id INTEGER, caminho TEXT, segundos REAL DEFAULT 0, vista INTEGER DEFAULT 0,
+  PRIMARY KEY(dia, curso_id, caminho));`);
 
 const um = (sql, ...v) => db.prepare(sql).get(...v);
 const varios = (sql, ...v) => db.prepare(sql).all(...v);
@@ -58,6 +60,23 @@ function progresso() {
   return tudo;
 }
 const reiniciar = caminho => rodar('UPDATE aulas SET visto=0, pos=0, em=0 WHERE curso_id=?', curso(caminho).id);
+
+// ---------- histórico de estudo (um registro por aula e por dia) ----------
+const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD, no horário do computador
+function somarEstudo(chave, segundos) {
+  const a = localizar(chave), s = Math.min(+segundos || 0, 600);
+  if (a && s > 0) rodar(`INSERT INTO estudo(dia, curso_id, caminho, segundos) VALUES(?,?,?,?)
+    ON CONFLICT DO UPDATE SET segundos=segundos+excluded.segundos`, hoje(), a.id, a.rel, s);
+}
+// chamar antes de salvarProgresso: só registra quando a aula muda de estado
+function registrarVista(chave, visto) {
+  const a = localizar(chave);
+  if (!a || !!um('SELECT visto FROM aulas WHERE curso_id=? AND caminho=?', a.id, a.rel)?.visto === visto) return;
+  if (visto) rodar(`INSERT INTO estudo(dia, curso_id, caminho, vista) VALUES(?,?,?,1)
+    ON CONFLICT DO UPDATE SET vista=1`, hoje(), a.id, a.rel);
+  else rodar('UPDATE estudo SET vista=0 WHERE dia=? AND curso_id=? AND caminho=?', hoje(), a.id, a.rel); // desmarcou no mesmo dia
+}
+const estudo = () => varios('SELECT dia, sum(segundos) AS segundos, sum(vista) AS vistas FROM estudo GROUP BY dia ORDER BY dia');
 
 // ---------- notas ----------
 const paraTela = n => ({ id: n.id, t: n.t, html: n.html, txt: n.txt, criadaEm: n.criada_em, editadaEm: n.editada_em });
@@ -119,5 +138,5 @@ if (um('PRAGMA user_version').user_version === 0) {
   catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
-module.exports = { cursos, curso, adicionar, remover, progresso, salvarProgresso, reiniciar,
+module.exports = { cursos, curso, adicionar, remover, progresso, salvarProgresso, reiniciar, somarEstudo, registrarVista, estudo,
   ler, todas, salvarNota, apagarNota, arquivoCapa, lerDuracao, gravarDuracao };

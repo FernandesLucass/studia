@@ -30,3 +30,15 @@ Object.assign(DESENHOS, {
 });
 DESENHOS.vassoura = '<path d="M14 10l6-7M9 9l6 6M9 9l-6 8c2 3 5 4 8 4l4-6M7 16l3 3"/>';
 DESENHOS.ordem = '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>';
+Object.assign(DESENHOS, {
+  trofeu: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 15v5M8 20h8"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  certo: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
+});
+// níveis da tela de progresso
+Object.assign(DESENHOS, {
+  broto: '<path d="M12 21v-9M12 12c0-4-3-6-8-6 0 4 3 6 8 6zM12 15c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+  bussola: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.500 5.500L8 16l2.500-5.500z"/>',
+  montanha: '<path d="M2 20l8-11 4 5.500 2-2.500 6 8zM10 9V3l5 2-5 2"/>',
+  coroa: '<path d="M5 16L3 7l5 4 4-6 4 6 5-4-2 9zM5 20h14"/>'
+});

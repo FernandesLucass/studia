@@ -332,3 +332,101 @@ button:disabled{opacity:.4;cursor:default}
 .cartao-nota .editor{max-height:260px;overflow:auto}
 /* mesma ideia nas outras telas: a página não anda ao trocar de filtro */
 :root:not(.na-sala){scrollbar-gutter:stable}
+
+/* tela de progresso */
+.sequencia.acesa .icone,.estudou-hoje .fogo{color:#ef4444}
+.estudou-hoje .fogo svg{fill:currentColor}
+#menu .sequencia{border-radius:0}
+.sequencia .icone{position:relative;transform-origin:50% 100%}
+.sequencia .cheia{position:absolute;inset:0;fill:currentColor;clip-path:inset(100% 0 0)}
+.sequencia.acesa .cheia{clip-path:inset(0)}
+@media(prefers-reduced-motion:no-preference){
+  .acendendo .cheia{animation:encher .9s ease-out}
+  .acendendo .icone{animation:chama 1.4s ease-in-out}
+}
+@keyframes encher{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+@keyframes chama{
+  15%{transform:rotate(-12deg) scale(1.1)}
+  35%{transform:rotate(11deg) scale(1.2,1.3)}
+  55%{transform:rotate(-8deg) scale(1.3,1.2)}
+  75%{transform:rotate(5deg) scale(1.1,1.2)}
+}
+.tela-progresso .topo{margin-bottom:0}
+.tela-progresso h2{margin:0;font-size:18px}
+.tela-progresso .bloco{margin-top:16px;padding:0;border-radius:20px}
+.tela-progresso .bloco+h2{margin-top:28px}
+.nivel{display:flex;flex-wrap:wrap;align-items:center;gap:20px 24px;padding:24px 28px}
+.anel-nivel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:96px;height:96px;line-height:1.2}
+.anel-nivel svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:var(--linha);stroke-width:8;stroke-linecap:round}
+.anel-nivel .cheio{stroke:var(--ok)}
+.anel-nivel strong{font-size:28px}
+.nivel-nome{min-width:200px}
+.tela-progresso .nivel-nome h2{font-size:24px}
+.nivel-nome small{font-size:14px}
+.nivel-nome b{color:var(--fg)}
+.trilha{position:relative;display:grid;grid-template-columns:repeat(4,1fr);flex:1;min-width:min(100%,420px);margin:0;padding:0;list-style:none;text-align:center;font-size:13px}
+.trilha::before,.trilha::after{content:'';position:absolute;top:17px;left:12.5%;width:75%;height:2px;background:var(--linha)}
+.trilha::after{width:calc(75%*var(--p));background:var(--ok)}
+.trilha li{color:var(--fraco)}
+.trilha .icone{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;margin:0 auto 8px;border:2px solid var(--linha);border-radius:50%;background:var(--painel)}
+.trilha .icone svg{width:19px;height:19px}
+.trilha .passou .icone{border-color:var(--ok);color:var(--ok)}
+.trilha .atual .icone{border-color:var(--ok);background:var(--ok);color:var(--barra)}
+.trilha .atual .icone{box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 30%,transparent)}
+.trilha .atual span:not(.icone){color:var(--fg);font-weight:600}
+.trilha small{display:block;font-size:12px}
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 0;padding:20px 0;border-top:1px solid var(--linha)}
+.numero{display:flex;flex-direction:column;gap:2px;padding:0 28px}
+.numero+.numero{border-left:1px solid var(--linha)}
+.numero-rotulo{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--fraco)}
+.numero-rotulo svg{width:16px;height:16px}
+.numero strong{font-size:30px;line-height:1.25}
+.numero div>small{font-size:14px}
+.semana{display:flex;gap:5px}
+.semana span{width:20px;font-size:10px;line-height:1.5;text-align:center;color:var(--fraco)}
+.semana i{display:block;height:8px;border-radius:4px;background:var(--linha)}
+.semana .estudou i{background:var(--ok)}
+.semana .hoje{color:var(--fg);font-weight:700}
+.com-porcento{display:flex;align-items:center;gap:10px;font-size:13px}
+.atividade{overflow:hidden}
+.tela-progresso .atividade{padding:18px 24px 20px}
+.atividade-topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px}
+.atividade-topo strong{font-size:20px}
+.legenda{display:flex;align-items:center;gap:7px;margin-left:auto;font-size:12px;color:var(--fraco)}
+.legenda .estudou{margin-left:8px}
+.legenda i,.mapa i{display:block;width:13px;height:13px;border-radius:4px;background:var(--card)}
+.legenda i.estudou,.mapa i.estudou{background:var(--ok)}
+.mapa-linha{display:flex;gap:10px;margin-top:14px}
+.mapa-dias,.mapa>div{display:flex;flex-direction:column;gap:3px}
+.mapa-dias{flex:none;width:24px;padding-top:21px}
+.mapa-dias small,.mapa small{height:13px;font-size:11px;line-height:13px}
+.mapa{display:flex;flex:1;min-width:0;gap:3px}
+.mapa>div{flex:none;width:13px}
+.mapa small{height:18px;white-space:nowrap}
+.mapa i:hover{outline:1px solid var(--fraco)}
+.cursos-topicos{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(260px,1fr);gap:28px 48px;margin-top:28px}
+.titulo-secao{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.progresso-linha{display:flex;align-items:center;gap:16px;width:100%;padding:10px 0;border:0;border-radius:10px;background:none;text-align:left}
+button.progresso-linha:hover .progresso-dados span{text-decoration:underline}
+.progresso-linha .capa{flex:none;width:72px;height:46px;min-height:0;padding:0;border-radius:9px;background-size:14px 14px,auto}
+.progresso-linha .capa.foto{background-size:cover}
+.progresso-linha .capa>*{display:none}
+.progresso-dados{flex:1;min-width:0}
+.progresso-dados>div{display:flex;justify-content:space-between;gap:12px;font-weight:600;overflow-wrap:anywhere}
+.progresso-dados progress{display:block;margin-top:4px}
+@media(max-width:1000px){
+  .cursos-topicos{grid-template-columns:minmax(0,1fr)}
+  .numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .numero:nth-child(odd){border-left:0}
+}
+
+/* logo e barras */
+.logo{display:flex;align-items:center;gap:9px;flex:none;font-size:18px;font-weight:700}
+.logo img{width:28px;height:28px}
+header{gap:14px}
+#titulo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#titulo:not(:empty){padding-left:14px;border-left:1px solid var(--linha)}
+#ferramentas{flex:none}
+#menu .logo{gap:8px;font-size:15px}
+#menu .logo img{width:22px;height:22px}
+:root:not(.menu-aberto) .recentes{display:none}

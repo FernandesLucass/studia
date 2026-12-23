@@ -3,19 +3,20 @@ import { el, estado, info, tipo, salvar } from './util.js';
 import { cabecalho } from './cabecalho.js';
 import { comentarios } from './comentarios.js';
 import { acoes } from './acoes.js';
+import { somarEstudo } from './estudo.js';
 
 // Um vídeo fora da tela continua ocupando uma das 6 conexões que o navegador permite,
 // e aí capas e outras aulas ficam na fila. Por isso ele é solto ao sair da aula.
 let aberto = null;
 export function soltarVideo() {
   if (!aberto) return;
-  const { m, k } = aberto;
+  const { m, guardar } = aberto;
   aberto = null;
   m.ontimeupdate = m.onpause = m.onended = m.onratechange = m.onerror = m.onloadedmetadata = null;
   m.pause();
   m.removeAttribute('src');
   m.load();
-  salvar(k); // guarda onde parou
+  guardar(); // guarda onde parou
 }
 
 export function player(palco, k, marcarMenu) {
@@ -36,7 +37,19 @@ export function player(palco, k, marcarMenu) {
   estado.aoMudar = botoes.atualizar;
   comentarios(palco, k, m);
   if (!ehVideo) return;
-  aberto = { m, k };
+
+  // tempo realmente assistido: só conta com o vídeo tocando
+  let estudado = 0, antes = null;
+  const contar = () => {
+    const agora = Date.now();
+    if (antes && !m.paused) estudado += Math.min(agora - antes, 2000) / 1000;
+    antes = m.paused ? null : agora;
+  };
+  const guardar = () => {
+    salvar(k);
+    if (estudado >= 1) { somarEstudo(k, estudado); estudado = 0; }
+  };
+  aberto = { m, guardar };
 
   m.playsInline = true;
   m.disableRemotePlayback = true;
@@ -48,8 +61,8 @@ export function player(palco, k, marcarMenu) {
     m.onratechange = () => localStorage.vel = m.playbackRate;
   };
   let ultimo = Date.now();
-  m.ontimeupdate = () => { d.pos = m.currentTime; marcarMenu(); if (Date.now() - ultimo > 5000) { ultimo = Date.now(); salvar(k); } };
-  m.onpause = () => salvar(k);
+  m.ontimeupdate = () => { contar(); d.pos = m.currentTime; marcarMenu(); if (Date.now() - ultimo > 5000) { ultimo = Date.now(); guardar(); } };
+  m.onpause = () => { antes = null; guardar(); };
   m.onended = () => { d.visto = true; mudou(); };
   m.onerror = () => rodape.after(el('p', { textContent: 'O navegador não abriu este formato.' }));
 }
