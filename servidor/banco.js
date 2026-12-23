@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 const RAIZ = path.join(__dirname, '..'), CAPAS = path.join(RAIZ, 'capas');
-const db = new DatabaseSync(path.join(RAIZ, 'studia.db'));
+const ARQUIVO = path.join(RAIZ, 'studia.db');
+const db = new DatabaseSync(ARQUIVO);
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS cursos(id INTEGER PRIMARY KEY, caminho TEXT UNIQUE NOT NULL, ativo INTEGER DEFAULT 1,
@@ -104,6 +105,71 @@ const arquivoCapa = caminho => path.join(CAPAS, curso(caminho).id + '.jpg');
 const lerDuracao = a => um('SELECT segundos FROM duracoes WHERE arquivo=?', a)?.segundos;
 const gravarDuracao = (a, s) => rodar('INSERT OR REPLACE INTO duracoes VALUES(?,?)', a, s);
 
+// ---------- manutenção ----------
+const TABELAS = ['cursos', 'aulas', 'notas', 'duracoes', 'estudo'];
+const capaDe = id => path.join(CAPAS, id + '.jpg');
+
+// a cópia é um banco igual ao do app, mais uma tabela com as imagens das capas
+function copiar(destino) {
+  rodar('VACUUM INTO ?', destino);
+  const copia = new DatabaseSync(destino);
+  try {
+    copia.exec('CREATE TABLE capas(curso_id INTEGER PRIMARY KEY, imagem BLOB)');
+    const guardar = copia.prepare('INSERT INTO capas VALUES(?,?)');
+    for (const { id } of varios('SELECT id FROM cursos WHERE capa IS NOT NULL'))
+      if (fs.existsSync(capaDe(id))) guardar.run(id, fs.readFileSync(capaDe(id)));
+  } finally { copia.close(); }
+}
+
+// devolve o motivo se o arquivo não servir, ou null se estiver tudo certo
+function problemaNaCopia(arquivo) {
+  let copia;
+  try {
+    copia = new DatabaseSync(arquivo, { readOnly: true });
+    if (copia.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok') return 'Esta cópia está danificada.';
+    const tem = new Set(copia.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(t => t.name));
+    if (!TABELAS.every(t => tem.has(t))) return 'Este arquivo não é uma cópia do Studia.';
+    if (copia.prepare('PRAGMA user_version').get().user_version > um('PRAGMA user_version').user_version)
+      return 'Esta cópia foi feita por uma versão mais nova do Studia.';
+    return null;
+  } catch { return 'Este arquivo não é uma cópia do Studia.'; }
+  finally { copia?.close(); }
+}
+
+// troca tudo pelo que está na cópia; se algo falhar, nada muda
+function restaurar(arquivo) {
+  const colunas = (base, t) => varios(`PRAGMA ${base}.table_info(${t})`).map(c => c.name);
+  rodar('ATTACH ? AS copia', arquivo);
+  let imagens = null;
+  try {
+    db.exec('BEGIN');
+    try {
+      const antes = new Map(varios('SELECT id, caminho FROM cursos').map(c => [c.id, c.caminho]));
+      for (const t of TABELAS) {
+        const la = colunas('copia', t), comuns = colunas('main', t).filter(c => la.includes(c)).join(', ');
+        db.exec(`DELETE FROM main.${t}; INSERT INTO main.${t}(${comuns}) SELECT ${comuns} FROM copia.${t}`);
+      }
+      if (colunas('copia', 'capas').length) imagens = new Map(varios('SELECT curso_id, imagem FROM copia.capas').map(c => [c.curso_id, c.imagem]));
+      // curso sem imagem disponível volta para a capa colorida
+      for (const c of varios('SELECT id, caminho FROM main.cursos WHERE capa IS NOT NULL')) {
+        const tem = imagens ? imagens.get(c.id) : antes.get(c.id) === c.caminho && fs.existsSync(capaDe(c.id));
+        if (!tem) rodar('UPDATE main.cursos SET capa=NULL WHERE id=?', c.id);
+      }
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  } finally { db.exec('DETACH copia'); }
+  if (imagens?.size) fs.mkdirSync(CAPAS, { recursive: true });
+  for (const [id, imagem] of imagens || []) if (imagem) fs.writeFileSync(capaDe(id), imagem);
+}
+function apagarTudo() {
+  db.exec('BEGIN');
+  try {
+    for (const t of TABELAS) db.exec(`DELETE FROM ${t}`);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  db.exec('VACUUM'); // tira os dados do arquivo de verdade
+}
+
 // ---------- importação única dos JSON (só lê, não altera) ----------
 function importar() {
   const json = nome => {
@@ -139,4 +205,4 @@ if (um('PRAGMA user_version').user_version === 0) {
 }
 
 module.exports = { cursos, curso, adicionar, remover, progresso, salvarProgresso, reiniciar, somarEstudo, registrarVista, estudo,
-  ler, todas, salvarNota, apagarNota, arquivoCapa, lerDuracao, gravarDuracao };
+  ler, todas, salvarNota, apagarNota, arquivoCapa, lerDuracao, gravarDuracao, ARQUIVO, copiar, problemaNaCopia, restaurar, apagarTudo };

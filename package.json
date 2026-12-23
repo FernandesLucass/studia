@@ -1,0 +1,9 @@
+{
+  "name": "studia",
+  "version": "0.9.0",
+  "description": "Player local de cursos",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" }
+}

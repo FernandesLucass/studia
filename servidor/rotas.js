@@ -5,6 +5,7 @@ const { escanear, subpastas, enviar } = require('./arquivos');
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
 const { escolherPasta } = require('./seletor');
+const manutencao = require('./manutencao');
 const PUBLICO = path.join(__dirname, '..', 'public');
 const dentro = (raiz, alvo) => alvo.startsWith(path.join(raiz, path.sep));
 const json = (res, obj) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(obj));
@@ -42,6 +43,14 @@ module.exports = async (req, res) => {
   if (rota === 'POST /api/estudo') {
     const { chave, segundos } = await corpo(req);
     banco.somarEstudo(chave, segundos); return json(res, {});
+  }
+  if (rota === 'GET /api/sobre') return json(res, manutencao.sobre());
+  if (rota === 'GET /api/copia') return manutencao.copia(res);
+  if (rota === 'POST /api/restaurar') return json(res, await manutencao.restaurar(req));
+  if (rota === 'POST /api/mostrar-banco') { await corpo(req); manutencao.mostrarBanco(); return json(res, {}); }
+  if (rota === 'POST /api/apagar-tudo') {
+    if ((await corpo(req)).frase !== 'apagar tudo') return negar(res);
+    manutencao.apagarTudo(); return json(res, {});
   }
   if (rota === 'POST /api/reiniciar') {
     const { pasta } = await corpo(req);

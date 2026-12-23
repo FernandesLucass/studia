@@ -11,16 +11,14 @@ import { personalizar } from './personalizar.js';
 import { tela, ir } from './telas.js';
 import { favoritos } from './favoritos.js';
 import { anotacoes } from './anotacoes.js';
+import { config } from './config.js';
+import { alternarTema } from './tema.js';
 import { progresso } from './progresso.js';
 import { vazio } from './vazio.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
 
-html.dataset.tema = localStorage.tema || 'escuro';
-document.getElementById('tema').onclick = () => {
-  const trocar = () => html.dataset.tema = localStorage.tema = html.dataset.tema === 'claro' ? 'escuro' : 'claro';
-  document.startViewTransition ? document.startViewTransition(trocar) : trocar();
-};
+document.getElementById('tema').onclick = alternarTema;
 
 // botões do topo na tela do curso
 function ferramentas(curso) {
@@ -66,6 +64,7 @@ function rota() {
   else if (nome === 'favoritos') favoritos(app);
   else if (nome === 'anotacoes') anotacoes(app);
   else if (nome === 'progresso') progresso(app);
+  else if (nome === 'config') config(app);
   else if (nome) tela(nome, app);
   else inicio(app);
   atualizarLateral(naSala ? null : nome);

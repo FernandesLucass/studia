@@ -1,4 +1,5 @@
 // Histórico de estudo: envia o tempo assistido e calcula dias e sequências.
+import { ajuste } from './ajustes.js';
 const DIA = 864e5;
 // número do dia, para comparar datas sem se preocupar com horário
 export const numero = dia => Date.parse(dia + 'T00:00:00Z') / DIA;
@@ -14,8 +15,8 @@ export const somarEstudo = (chave, segundos) => fetch('/api/estudo', { method: '
   .then(() => dispatchEvent(new Event('estudou')))
   .catch(e => console.warn('Tempo de estudo não salvo', e));
 
-// conta como dia de estudo: 1 minuto de vídeo ou uma aula marcada como vista
-const estudou = d => d.segundos >= 60 || d.vistas > 0;
+// conta como dia de estudo: a meta de minutos (configurações) ou uma aula marcada como vista
+const estudou = d => d.segundos >= ajuste('minutos') * 60 || d.vistas > 0;
 
 export async function historico() {
   const r = await fetch('/api/estudo');

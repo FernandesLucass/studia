@@ -42,3 +42,8 @@ Object.assign(DESENHOS, {
   montanha: '<path d="M2 20l8-11 4 5.500 2-2.500 6 8zM10 9V3l5 2-5 2"/>',
   coroa: '<path d="M5 16L3 7l5 4 4-6 4 6 5-4-2 9zM5 20h14"/>'
 });
+Object.assign(DESENHOS, {
+  banco: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+  baixar: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
+  atualizar: '<path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/>'
+});

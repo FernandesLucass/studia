@@ -1,4 +1,4 @@
-// Tela de busca e as que ainda virão.
+// Tela de busca.
 import { el, estado, nomeDe } from './util.js';
 import { vazio } from './vazio.js';
 
@@ -27,9 +27,9 @@ function filtrar(serve) {
 }
 
 export function tela(nome, app) {
-  const titulos = { busca: 'Buscar', config: 'Configurações' };
+  const titulos = { busca: 'Buscar' };
   const corpo = el('div');
   app.replaceChildren(el('div', { className: 'inicio' }, el('h1', { textContent: titulos[nome] || 'Studia' }), corpo));
   if (nome === 'busca') corpo.append(...filtrar(c => simples(nomeDe(c)).includes(simples(estado.termo || ''))));
-  else corpo.textContent = 'Em breve.';
+  else corpo.textContent = 'Esta tela não existe.';
 }

@@ -2,7 +2,7 @@
 import { el, estado, info } from './util.js';
 import { icone, pular } from './icones.js';
 
-function irPara(k) {
+export function irPara(k) {
   const b = [...document.querySelectorAll('nav button[data-k]')].find(b => b.dataset.k === k);
   for (let p = b.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
   b.click();
