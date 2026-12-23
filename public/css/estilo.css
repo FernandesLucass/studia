@@ -295,3 +295,12 @@ button:disabled{opacity:.4;cursor:default}
 .vazio.menor{min-height:240px;padding:12px}
 .vazio.menor .folhas{zoom:.65}
 .vazio.menor h2{margin-top:14px;font-size:16px}
+/* a folha da frente surge sozinha, as de trás se abrem e o selo aparece por último */
+@media(prefers-reduced-motion:no-preference){
+  .folha:nth-child(3){animation:surgir .4s ease-out backwards}
+  .folha:nth-child(-n+2){animation:abrir .7s .35s cubic-bezier(.34,1.45,.64,1) backwards}
+  .selo{animation:selar .4s .75s cubic-bezier(.34,1.56,.64,1) backwards}
+}
+@keyframes surgir{from{opacity:0;transform:translateY(14px) scale(.94)}}
+@keyframes abrir{from{opacity:0;transform:none}30%{opacity:1}}
+@keyframes selar{from{opacity:0;transform:scale(0)}}

@@ -71,7 +71,7 @@ export function inicio(app) {
       : [vazio({ simbolo: 'pasta', titulo: 'Sua biblioteca está vazia',
         texto: 'Escolha a pasta de um curso no seu computador para começar a estudar.',
         botao: 'Adicionar curso', acao: () => escolher(app) })])));
-  if (temCursos) filtros.mover();
+  if (temCursos) filtros.entrar();
 }
 
 async function importar(app, pasta) {

@@ -66,7 +66,7 @@ export function favoritos(app) {
           botao: 'Ir para a biblioteca', acao: irParaBiblioteca })]));
     }
   };
-  const { bloco, botoes, mover } = criarFiltros(['Cursos', 'Lições'], aba, area, nome => { aba = nome; desenhar(); });
+  const { bloco, botoes, mover, entrar } = criarFiltros(['Cursos', 'Lições'], aba, area, nome => { aba = nome; desenhar(); });
   const numeros = botoes.map(b => { const n = el('small'); b.append(n); return n; });
   function contar() {
     numeros[0].textContent = cursosFavoritos().length;
@@ -79,5 +79,5 @@ export function favoritos(app) {
     el('div', { className: 'topo' },
       el('div', {}, el('h1', { textContent: 'Favoritos' }),
         el('small', { textContent: 'Os cursos e as lições que você quer rever.' })), bloco), area));
-  mover();
+  entrar();
 }
