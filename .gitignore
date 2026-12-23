@@ -6,10 +6,6 @@ cache/
 notas.json
 notas.json.tmp
 notas.backup.json
-<<<<<<< HEAD
 capas/
 studia.db
 studia.db-*
-=======
-capas/
->>>>>>> 3d1cc54 (funcionalidade: aprimoramento do gerenciamento de cursos e da interface do usuário (UI))
