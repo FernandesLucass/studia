@@ -1,6 +1,7 @@
 // Telas de busca, anotações e as que ainda virão.
 import { el, estado, nomeDe } from './util.js';
 import { limpar } from './editor.js';
+import { vazio } from './vazio.js';
 
 export function ir(curso, k) {
   estado.abrir = k;
@@ -20,7 +21,8 @@ function filtrar(serve) {
     if (serve(curso)) achados.push(item(curso));
     achados.push(...lista.filter(serve).map(k => item(curso, k)));
   }
-  return achados.length ? achados.slice(0, 100) : [el('p', { textContent: 'Nada por aqui ainda.' })];
+  return achados.length ? achados.slice(0, 100) : [vazio({ simbolo: 'busca', titulo: 'Nada encontrado',
+    texto: 'Nenhum curso ou aula tem esse nome. Tente outra palavra.' })];
 }
 
 async function anotacoes(corpo, recentes) {
@@ -38,7 +40,9 @@ async function anotacoes(corpo, recentes) {
     grupo = curso;
     return [el('h3', { textContent: nomeDe(curso) }), bloco];
   }));
-  if (!todas.length) corpo.textContent = 'Nenhuma anotação ainda.';
+  if (!todas.length) corpo.replaceChildren(vazio({ simbolo: 'anotacao', titulo: 'Nenhuma anotação ainda',
+    texto: 'Escreva um comentário abaixo de uma aula e ele aparece aqui.',
+    botao: 'Ir para a biblioteca', acao: () => location.hash = '' }));
 }
 
 export function tela(nome, app) {

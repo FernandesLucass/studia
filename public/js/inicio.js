@@ -8,6 +8,14 @@ import { confirmar } from './dialogo.js';
 import { ordenar, menuOrdem } from './ordenar.js';
 import { cartao, porcento, linha } from './cartao.js';
 import { criarFiltros } from './filtros.js';
+import { vazio } from './vazio.js';
+
+// o que aparece quando um filtro não encontra nenhum curso
+const SEM_CURSOS = {
+  'Em andamento': ['video', 'Nada em andamento', 'Comece uma aula e o curso aparece aqui.'],
+  'Não iniciado': ['pasta', 'Nenhum curso esperando', 'Você já começou todos os cursos da sua biblioteca.'],
+  'Concluído': ['grafico', 'Nenhum curso concluído ainda', 'Quando você terminar todas as aulas de um curso, ele aparece aqui.']
+};
 
 let filtro = 'Todos';
 const vistoEm = k => estado.progresso[k]?.em || 0;
@@ -42,11 +50,14 @@ export function inicio(app) {
   const listar = () => {
     const cartoes = ordenar(estado.cursos).filter(([, l]) => filtro === 'Todos' || situacao(l) === filtro)
       .map(([c, l]) => cartao(c, l, { topico: metaDe(c).topico || '' }));
-    grade.replaceChildren(...(cartoes.length ? cartoes : [el('p', { textContent: 'Nenhum curso aqui.' })]));
+    if (cartoes.length) return grade.replaceChildren(...cartoes);
+    const [simbolo, titulo, texto] = SEM_CURSOS[filtro];
+    grade.replaceChildren(vazio({ simbolo, titulo, texto, menor: true }));
   };
   const filtros = criarFiltros(['Todos', 'Em andamento', 'Não iniciado', 'Concluído'], filtro, grade,
     nome => { filtro = nome; listar(); });
-  listar();
+  const temCursos = estado.cursos.size > 0;
+  if (temCursos) listar();
   app.replaceChildren(el('div', { className: 'inicio home' },
     el('div', { className: 'topo' },
       el('div', {},
@@ -55,8 +66,12 @@ export function inicio(app) {
         el('small', { textContent: estado.cursos.size ? 'O que você vai aprender hoje?' : 'Adicione o seu primeiro curso.' })),
       el('button', { className: 'principal', textContent: '+ Adicionar curso', onclick: () => escolher(app) })),
     continuar(),
-    el('div', { className: 'topo' }, el('h2', { textContent: 'Biblioteca' }), filtros.bloco, menuOrdem(listar)), grade));
-  filtros.mover();
+    ...(temCursos
+      ? [el('div', { className: 'topo' }, el('h2', { textContent: 'Biblioteca' }), filtros.bloco, menuOrdem(listar)), grade]
+      : [vazio({ simbolo: 'pasta', titulo: 'Sua biblioteca está vazia',
+        texto: 'Escolha a pasta de um curso no seu computador para começar a estudar.',
+        botao: 'Adicionar curso', acao: () => escolher(app) })])));
+  if (temCursos) filtros.mover();
 }
 
 async function importar(app, pasta) {

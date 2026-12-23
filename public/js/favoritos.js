@@ -5,12 +5,13 @@ import { ir } from './telas.js';
 import { capa, titulo, duracoes, horas } from './meta.js';
 import { cartao } from './cartao.js';
 import { criarFiltros } from './filtros.js';
+import { vazio } from './vazio.js';
 
 let aba = 'Cursos';
 const ehFavorito = k => !!estado.progresso[k]?.fav;
 const cursosFavoritos = () => [...estado.cursos].filter(([c]) => ehFavorito(c));
 const licoesFavoritas = () => [...estado.cursos].map(([c, l]) => [c, l.filter(ehFavorito)]).filter(([, l]) => l.length);
-const vazio = texto => el('p', { className: 'vazio', textContent: texto });
+const irParaBiblioteca = () => location.hash = '';
 
 // "Hoje", "Ontem", "Há 3 dias" ou a data da última aula assistida
 function quando(lista) {
@@ -23,23 +24,28 @@ function quando(lista) {
   return dias < 7 ? `Há ${dias} dias` : new Date(em).toLocaleDateString('pt-BR');
 }
 
-function cartaoFavorito(curso, lista, contar) {
-  // desmarcar não some com o card na hora, assim dá para voltar atrás
-  const marca = el('button', { className: 'marca ativo', title: 'Remover dos favoritos', onclick: () => {
-    const d = info(curso);
-    d.fav = !d.fav; salvar(curso); contar();
-    marca.classList.toggle('ativo', d.fav);
-    marca.title = d.fav ? 'Remover dos favoritos' : 'Favoritar curso';
-    if (d.fav) pular(marca.firstChild);
-  } }, icone('favorito'));
-  return el('div', { className: 'cartao-favorito' }, cartao(curso, lista, { data: quando(lista) }), marca);
+// botão de favoritar de um curso ou lição
+// desmarcar não some com o item na hora, assim dá para voltar atrás
+function marcador(k, classe, simbolo, contar) {
+  const b = el('button', { className: classe + ' ativo', title: 'Remover dos favoritos', onclick: () => {
+    const d = info(k);
+    d.fav = !d.fav; salvar(k); contar();
+    b.classList.toggle('ativo', d.fav);
+    b.title = d.fav ? 'Remover dos favoritos' : 'Favoritar';
+    if (d.fav) pular(b.firstChild);
+  } }, icone(simbolo));
+  return b;
 }
 
-function licao(curso, k) {
+const cartaoFavorito = (curso, lista, contar) => el('div', { className: 'cartao-favorito' },
+  cartao(curso, lista, { data: quando(lista) }), marcador(curso, 'marca', 'favorito', contar));
+
+function licao(curso, k, contar) {
   const tempo = el('small'); // fica vazio em PDFs e imagens
   duracoes(curso).then(t => { if (t[k]) tempo.textContent = horas(Math.max(60, t[k])); });
-  return el('button', { className: 'licao', onclick: () => ir(curso, k) }, capa(curso),
+  const abrir = el('button', { className: 'licao-abrir', onclick: () => ir(curso, k) }, capa(curso),
     el('span', { className: 'nome' }, nomeDe(k).replace(/\.[^.]+$/, ''), el('small', { textContent: titulo(curso) })), tempo);
+  return el('div', { className: 'licao' }, abrir, marcador(k, 'marca-licao', 'coracao', contar));
 }
 
 export function favoritos(app) {
@@ -48,12 +54,16 @@ export function favoritos(app) {
     if (aba === 'Cursos') {
       const cards = cursosFavoritos().map(([c, l]) => cartaoFavorito(c, l, contar));
       area.replaceChildren(cards.length ? el('div', { className: 'grade' }, ...cards)
-        : vazio('Nenhum curso favorito ainda. Abra um curso e clique na bandeirinha no topo.'));
+        : vazio({ simbolo: 'favorito', titulo: 'Nenhum curso favorito ainda',
+          texto: 'Abra um curso e clique na bandeirinha no topo. Ele vai esperar por você aqui.',
+          botao: 'Ir para a biblioteca', acao: irParaBiblioteca }));
     } else {
       const grupos = licoesFavoritas().map(([c, l]) => el('section', { className: 'grupo-licoes' },
-        el('h2', { textContent: titulo(c) }), el('div', { className: 'licoes' }, ...l.map(k => licao(c, k)))));
+        el('h2', { textContent: titulo(c) }), el('div', { className: 'licoes' }, ...l.map(k => licao(c, k, contar)))));
       area.replaceChildren(...(grupos.length ? grupos
-        : [vazio('Nenhuma lição favorita ainda. Abra uma aula e clique no coração.')]));
+        : [vazio({ simbolo: 'coracao', titulo: 'Nenhuma lição favorita ainda',
+          texto: 'Abra uma aula e clique no coração. Ela vai esperar por você aqui.',
+          botao: 'Ir para a biblioteca', acao: irParaBiblioteca })]));
     }
   };
   const { bloco, botoes, mover } = criarFiltros(['Cursos', 'Lições'], aba, area, nome => { aba = nome; desenhar(); });

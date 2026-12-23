@@ -10,6 +10,7 @@ import { titulo } from './meta.js';
 import { personalizar } from './personalizar.js';
 import { tela, ir } from './telas.js';
 import { favoritos } from './favoritos.js';
+import { vazio } from './vazio.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
 
@@ -42,7 +43,8 @@ function sala(curso) {
   ferramentas(curso);
   app.replaceChildren(el('div', { className: 'sala' }, palco, divisor(), menu.nav));
   if (primeira) player(palco, primeira, menu.marcar);
-  else palco.textContent = 'Essa pasta não tem aulas.';
+  else palco.replaceChildren(vazio({ simbolo: 'pasta', titulo: 'Nenhuma aula por aqui',
+    texto: 'Não encontrei vídeos, PDFs ou imagens na pasta deste curso.' }));
 }
 
 function rota() {
