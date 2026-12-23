@@ -53,7 +53,11 @@ module.exports = async (req, res) => {
   if (url.pathname === '/api/capa') {
     if (!banco.curso(p || '')) return res.writeHead(404).end();
     const arq = banco.arquivoCapa(p);
-    if (req.method !== 'POST') return enviar(req, res, arq);
+    if (req.method !== 'POST') {
+      // o endereço muda (v=...) quando a capa é trocada, então o navegador pode guardar a imagem
+      if (url.searchParams.get('v') && fs.existsSync(arq)) res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      return enviar(req, res, arq);
+    }
     const { imagem } = await corpo(req);
     fs.mkdirSync(path.dirname(arq), { recursive: true });
     fs.writeFileSync(arq, Buffer.from(imagem.split(',')[1], 'base64'));

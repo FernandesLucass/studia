@@ -15,6 +15,12 @@ export async function carregar() {
   estado.cursos = new Map(cursos.map(c => [c.pasta, c.arquivos.sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }))]));
 }
 
+// quantos dias se passaram desde uma data (0 = hoje, 1 = ontem)
+export const diasAtras = data => {
+  const dia = d => new Date(d).setHours(0, 0, 0, 0);
+  return Math.round((dia(Date.now()) - dia(data)) / 864e5);
+};
+
 // todos os arquivos contam para concluir a pasta
 export const principais = lista => lista;
 

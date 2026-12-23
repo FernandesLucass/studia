@@ -1,5 +1,5 @@
 // Tela de favoritos: cursos em cards e lições agrupadas por curso.
-import { el, estado, info, nomeDe, salvar, iniciada } from './util.js';
+import { el, estado, info, nomeDe, salvar, iniciada, diasAtras } from './util.js';
 import { icone, pular } from './icones.js';
 import { ir } from './telas.js';
 import { capa, titulo, duracoes, horas } from './meta.js';
@@ -17,8 +17,7 @@ const irParaBiblioteca = () => location.hash = '';
 function quando(lista) {
   const em = Math.max(0, ...lista.filter(iniciada).map(k => estado.progresso[k].em || 0));
   if (!em) return '';
-  const dia = d => new Date(d).setHours(0, 0, 0, 0);
-  const dias = Math.round((dia(Date.now()) - dia(em)) / 864e5);
+  const dias = diasAtras(em);
   if (dias <= 0) return 'Hoje';
   if (dias === 1) return 'Ontem';
   return dias < 7 ? `Há ${dias} dias` : new Date(em).toLocaleDateString('pt-BR');
@@ -75,7 +74,7 @@ export function favoritos(app) {
   }
 
   contar(); desenhar();
-  app.replaceChildren(el('div', { className: 'inicio home favoritos' },
+  app.replaceChildren(el('div', { className: 'inicio home com-abas' },
     el('div', { className: 'topo' },
       el('div', {}, el('h1', { textContent: 'Favoritos' }),
         el('small', { textContent: 'Os cursos e as lições que você quer rever.' })), bloco), area));

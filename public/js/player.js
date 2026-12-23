@@ -4,9 +4,26 @@ import { cabecalho } from './cabecalho.js';
 import { comentarios } from './comentarios.js';
 import { acoes } from './acoes.js';
 
+// Um vídeo fora da tela continua ocupando uma das 6 conexões que o navegador permite,
+// e aí capas e outras aulas ficam na fila. Por isso ele é solto ao sair da aula.
+let aberto = null;
+export function soltarVideo() {
+  if (!aberto) return;
+  const { m, k } = aberto;
+  aberto = null;
+  m.ontimeupdate = m.onpause = m.onended = m.onratechange = m.onerror = m.onloadedmetadata = null;
+  m.pause();
+  m.removeAttribute('src');
+  m.load();
+  salvar(k); // guarda onde parou
+}
+
 export function player(palco, k, marcarMenu) {
+  soltarVideo();
   const d = info(k), ehVideo = tipo(k)[1] === 'video';
   const m = el(tipo(k)[1], { src: '/arquivo?p=' + encodeURIComponent(k) });
+  const momento = estado.momento; // veio de uma anotação com tempo marcado
+  estado.momento = null;
   const mudou = () => { salvar(k); botoes.atualizar(); marcarMenu(); };
   const botoes = acoes(k, mudou);
 
@@ -19,12 +36,14 @@ export function player(palco, k, marcarMenu) {
   estado.aoMudar = botoes.atualizar;
   comentarios(palco, k, m);
   if (!ehVideo) return;
+  aberto = { m, k };
 
   m.playsInline = true;
   m.disableRemotePlayback = true;
   m.onloadedmetadata = () => {
     d.dur = m.duration;
-    if (d.pos < m.duration - 5) m.currentTime = d.pos;
+    if (momento != null) m.currentTime = Math.min(momento, m.duration);
+    else if (d.pos < m.duration - 5) m.currentTime = d.pos;
     m.playbackRate = +(localStorage.vel || 1);
     m.onratechange = () => localStorage.vel = m.playbackRate;
   };

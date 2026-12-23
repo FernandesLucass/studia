@@ -2,7 +2,7 @@
 import { el, estado, carregar, info, salvar } from './util.js';
 import { inicio } from './inicio.js';
 import { arvore } from './arvore.js';
-import { player } from './player.js';
+import { player, soltarVideo } from './player.js';
 import { divisor } from './divisor.js';
 import { icone } from './icones.js';
 import { atualizarLateral } from './lateral.js';
@@ -10,6 +10,7 @@ import { titulo } from './meta.js';
 import { personalizar } from './personalizar.js';
 import { tela, ir } from './telas.js';
 import { favoritos } from './favoritos.js';
+import { anotacoes } from './anotacoes.js';
 import { vazio } from './vazio.js';
 
 const app = document.getElementById('app'), html = document.documentElement;
@@ -48,6 +49,7 @@ function sala(curso) {
 }
 
 function rota() {
+  soltarVideo();
   const id = decodeURIComponent(location.hash.slice(1));
   const nome = id.startsWith('tela:') ? id.slice(5) : '';
   const editado = id.startsWith('editar:') ? id.slice(7) : '';
@@ -61,6 +63,7 @@ function rota() {
   if (estado.cursos.has(editado)) personalizar(app, editado, false, () => ir(editado, null), true);
   else if (naSala) { sala(id); estado.abrir = null; }
   else if (nome === 'favoritos') favoritos(app);
+  else if (nome === 'anotacoes') anotacoes(app);
   else if (nome) tela(nome, app);
   else inicio(app);
   atualizarLateral(naSala ? null : nome);

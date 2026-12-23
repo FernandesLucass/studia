@@ -243,11 +243,11 @@ button:disabled{opacity:.4;cursor:default}
 .botao-ordem:hover{color:var(--fg)}
 .painel-ordem{left:auto;width:250px}
 .painel-ordem small{display:block;margin-top:6px;padding:8px 14px 2px;border-top:1px solid var(--linha);font-size:12px}
-/* favoritos */
+/* telas com abas: favoritos e anotações */
 .cartao-info{display:flex;justify-content:space-between;gap:12px}
-.favoritos .topo{margin-bottom:0}
-.favoritos .filtros{margin-right:0;padding:3px;background:var(--painel);border:1px solid var(--linha);border-radius:24px}
-.favoritos .filtros small{margin-left:8px}
+.com-abas .topo{margin-bottom:0}
+.com-abas .filtros{margin-right:0;padding:3px;background:var(--painel);border:1px solid var(--linha);border-radius:24px}
+.com-abas .filtros small{margin-left:8px}
 .cartao-favorito{position:relative}
 .cartao-favorito .cartao{width:100%}
 .cartao-favorito .capa strong{padding-right:40px}
@@ -304,3 +304,31 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes surgir{from{opacity:0;transform:translateY(14px) scale(.94)}}
 @keyframes abrir{from{opacity:0;transform:none}30%{opacity:1}}
 @keyframes selar{from{opacity:0;transform:scale(0)}}
+
+/* o espaço da barra de rolagem fica reservado, para o vídeo não se mexer quando ela aparece */
+.palco{scrollbar-gutter:stable;padding-right:4px}
+.notas:empty{margin:0}
+
+/* tela de anotações */
+.grupo-notas{margin-top:24px}
+.grupo-notas h2{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;overflow-wrap:anywhere}
+.grupo-notas h2 small{font-weight:400}
+.grupo-notas h2 .capa{flex:none;width:36px;height:24px;min-height:0;padding:0;border-radius:6px;background-size:10px 10px,auto}
+.grupo-notas h2 .capa>*{display:none}
+.grupo-notas .grade{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:10px}
+.grupo-notas .capa.foto{background-size:cover}
+.cartao-nota{display:flex;flex-direction:column;min-width:0;padding:6px 6px 8px;background:var(--painel);border:1px solid var(--linha);border-radius:16px;cursor:pointer;transition:border-color .2s}
+.cartao-nota:hover{border-color:var(--fraco)}
+.cartao-nota>:not(.capa){margin-inline:8px}
+.cartao-nota .capa{position:relative;min-height:0;aspect-ratio:16/9;border-radius:11px}
+.cartao-nota .capa>:not(.selo-tempo){display:none}
+.selo-tempo{position:absolute;left:8px;bottom:8px;padding:1px 9px;border:0;border-radius:12px;background:#000a;color:#fff;font-size:12px;font-weight:600}
+.selo-tempo:hover{background:#000}
+.titulo-nota{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;flex:none;overflow:hidden;margin-top:10px;padding:0;border:0;border-radius:0;background:none;font-weight:600;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.cartao-nota .texto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;flex:none;overflow:hidden;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cartao-nota .momento{margin-right:2px;padding:0 6px;font-size:13px}
+.rodape-nota{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin-top:auto;padding-top:10px}
+.cartao-nota .caixa-nota{cursor:auto}
+.cartao-nota .editor{max-height:260px;overflow:auto}
+/* mesma ideia nas outras telas: a página não anda ao trocar de filtro */
+:root:not(.na-sala){scrollbar-gutter:stable}

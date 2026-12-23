@@ -23,9 +23,10 @@ export function limpar(html) {
   return el('div', {}, ...[...corpo.childNodes].map(copiar)).innerHTML;
 }
 
+// m é o vídeo da aula; sem ele, o tempo ainda pode ser digitado à mão (@2:35)
 export function criarEditor({ m, temTempo, inicial = '', aoSalvar, aoCancelar }) {
   const editor = el('div', { className: 'editor', contentEditable: 'true', innerHTML: limpar(inicial) });
-  editor.dataset.dica = (temTempo ? 'Digite @ para marcar o tempo do vídeo. ' : '') + 'Enter salva, Shift+Enter pula linha';
+  editor.dataset.dica = (temTempo && m ? 'Digite @ para marcar o tempo do vídeo. ' : '') + 'Enter salva, Shift+Enter pula linha';
 
   const formatos = [];
   const marcarAtivos = () => formatos.forEach(([b, comando]) =>
@@ -45,7 +46,7 @@ export function criarEditor({ m, temTempo, inicial = '', aoSalvar, aoCancelar })
   editor.onfocus = () => caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
   editor.onbeforeinput = e => {
-    if (!temTempo || e.data !== '@') return;
+    if (!temTempo || !m || e.data !== '@') return;
     const { anchorNode, anchorOffset } = getSelection();
     const antes = anchorNode.nodeType === 3 ? anchorNode.textContent[anchorOffset - 1] : '';
     if (antes && !/[\s(]/.test(antes)) return;
