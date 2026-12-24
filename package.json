@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "app": "electron .",
-    "instalador:linux": "electron-builder --linux deb --publish never"
+    "instalador:linux": "electron-builder --linux deb --publish never",
+    "instalador:windows": "electron-builder --win nsis --x64 --publish never"
   },
   "engines": {
     "node": ">=22.13"
@@ -34,6 +35,25 @@
       "electron/**",
       "LICENSE"
     ],
+    "win": {
+      "icon": "electron/icone.png",
+      "artifactName": "studia-${version}-windows-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "ferramentas/ffmpeg-windows",
+          "to": "ffmpeg"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046"
+    },
     "linux": {
       "category": "Education",
       "icon": "electron/icone.png",
