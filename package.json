@@ -5,14 +5,56 @@
   "license": "MIT",
   "private": true,
   "main": "electron/principal.js",
+  "desktopName": "studia.desktop",
   "scripts": {
     "start": "node server.js",
-    "app": "electron ."
+    "app": "electron .",
+    "instalador:linux": "electron-builder --linux deb --publish never"
   },
   "engines": {
     "node": ">=22.13"
   },
   "devDependencies": {
-    "electron": "45.8.2"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "author": "Lucas André Fernandes",
+  "homepage": "https://github.com/FernandesLucass/studia",
+  "build": {
+    "appId": "io.github.fernandeslucass.studia",
+    "productName": "Studia",
+    "directories": {
+      "output": "instaladores"
+    },
+    "npmRebuild": false,
+    "files": [
+      "server.js",
+      "servidor/**",
+      "public/**",
+      "electron/**",
+      "LICENSE"
+    ],
+    "linux": {
+      "category": "Education",
+      "icon": "electron/icone.png",
+      "synopsis": "Player local de cursos",
+      "maintainer": "Lucas André Fernandes <FernandesLucass@users.noreply.github.com>",
+      "artifactName": "studia-${version}-linux-${arch}.${ext}",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "ffmpeg",
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
   }
 }

@@ -8,6 +8,10 @@ Rodar no navegador: `node server.js` e abrir http://localhost:3000
 
 Rodar em uma janela própria: `npm install`, `npx install-electron` e `npm run app`
 
+## Gerar o instalador
+
+Ubuntu: `npm run instalador:linux`. O arquivo `.deb` sai na pasta `instaladores/`.
+
 ## Onde ficam os dados
 
 O banco, as capas e os vídeos convertidos ficam fora da pasta do código:
