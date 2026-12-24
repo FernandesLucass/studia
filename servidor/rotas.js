@@ -7,6 +7,7 @@ const manutencao = require('./manutencao');
 const { escanear, subpastas, enviar } = require('./arquivos');
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
+const { procurarAtualizacao } = require('./atualizacoes');
 const { escolherPasta } = require('./seletor');
 const { comBarras } = require('./caminhos');
 
@@ -162,6 +163,10 @@ function buscarSobre(req, res) {
   responderJson(res, manutencao.sobre());
 }
 
+async function buscarAtualizacao(req, res) {
+  responderJson(res, await procurarAtualizacao());
+}
+
 function baixarCopia(req, res) {
   manutencao.copia(res);
 }
@@ -273,6 +278,7 @@ const ROTAS = {
   'POST /api/topicos': mudarTopicos,
 
   'GET /api/sobre': buscarSobre,
+  'GET /api/atualizacao': buscarAtualizacao,
   'GET /api/copia': baixarCopia,
   'POST /api/restaurar': restaurarCopia,
   'POST /api/mostrar-banco': mostrarBanco,

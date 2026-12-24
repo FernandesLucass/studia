@@ -4,6 +4,7 @@ import { icone } from '../componentes/icones.js';
 import { ajuste, ajustar } from '../base/ajustes.js';
 import { temaEscolhido, escolherTema } from '../base/tema.js';
 import { apagarTudo } from './apagar-tudo.js';
+import { botaoAtualizar } from './atualizacoes.js';
 import { botaoImportar } from './importar-copia.js';
 import { gerenciarTopicos } from './gerenciar-topicos.js';
 
@@ -363,15 +364,11 @@ function quandoChegar(sobre, acao) {
 }
 
 function criarSobre(sobre) {
-  const botaoAtualizar = el('button', {
-    textContent: 'Procurar atualizações',
-    disabled: true,
-    title: 'Em breve',
-  });
+  const mensagem = el('span', { textContent: 'Veja se saiu uma versão nova' });
   const linha = criarLinha(
     'Studia',
-    'A busca por atualizações chega junto com o instalador do app',
-    botaoAtualizar,
+    mensagem,
+    botaoAtualizar(mensagem),
     'atualizar',
   );
 
