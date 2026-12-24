@@ -1,35 +1,96 @@
 // Histórico de estudo: envia o tempo assistido e calcula dias e sequências.
 import { ajuste } from './ajustes.js';
-const DIA = 864e5;
+
+const DIA_EM_MS = 24 * 60 * 60 * 1000;
+
+// ---------- dias ----------
+
 // número do dia, para comparar datas sem se preocupar com horário
-export const numero = dia => Date.parse(dia + 'T00:00:00Z') / DIA;
-export const textoDia = n => new Date(n * DIA).toISOString().slice(0, 10);
-export const hoje = () => {
-  const d = new Date();
-  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DIA;
-};
+export function numero(dia) {
+  return Date.parse(dia + 'T00:00:00Z') / DIA_EM_MS;
+}
+
+// o contrário de "numero": devolve a data como "2025-01-31"
+export function textoDia(numeroDoDia) {
+  return new Date(numeroDoDia * DIA_EM_MS).toISOString().slice(0, 10);
+}
+
+// número do dia de hoje, pelo calendário do usuário
+export function hoje() {
+  const agora = new Date();
+  return Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()) / DIA_EM_MS;
+}
+
+// ---------- envio ----------
 
 // falhar aqui não atrapalha a aula, então só avisa no console
-export const somarEstudo = (chave, segundos) => fetch('/api/estudo', { method: 'POST',
-  headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave, segundos }) })
-  .then(() => dispatchEvent(new Event('estudou')))
-  .catch(e => console.warn('Tempo de estudo não salvo', e));
+export function somarEstudo(chave, segundos) {
+  const opcoes = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chave, segundos }),
+  };
+
+  return fetch('/api/estudo', opcoes)
+    .then(() => dispatchEvent(new Event('estudou')))
+    .catch(erro => console.warn('Tempo de estudo não salvo', erro));
+}
+
+// ---------- histórico ----------
 
 // conta como dia de estudo: a meta de minutos (configurações) ou uma aula marcada como vista
-const estudou = d => d.segundos >= ajuste('minutos') * 60 || d.vistas > 0;
+function estudou(registro) {
+  const meta = ajuste('minutos') * 60;
+  return registro.segundos >= meta || registro.vistas > 0;
+}
+
+// quantos dias seguidos o usuário estudou, até agora
+function sequenciaAtual(marcados, diaDeHoje) {
+  // quem ainda não estudou hoje não perde a sequência até o dia acabar
+  let dia = marcados.has(diaDeHoje) ? diaDeHoje : diaDeHoje - 1;
+  let sequencia = 0;
+
+  while (marcados.has(dia)) {
+    sequencia++;
+    dia--;
+  }
+  return sequencia;
+}
+
+// "dias" precisa estar em ordem crescente
+function maiorSequencia(dias) {
+  let maior = 0;
+  let sequencia = 0;
+
+  dias.forEach((dia, posicao) => {
+    const diaAnterior = dias[posicao - 1];
+    const continuaSequencia = dia - 1 === diaAnterior;
+
+    sequencia = continuaSequencia ? sequencia + 1 : 1;
+    maior = Math.max(maior, sequencia);
+  });
+  return maior;
+}
 
 export async function historico() {
-  const r = await fetch('/api/estudo');
-  const registros = r.ok ? await r.json() : [];
-  const porDia = new Map(registros.map(d => [numero(d.dia), d]));
-  const dias = registros.filter(estudou).map(d => numero(d.dia)).sort((a, b) => a - b);
-  const marcados = new Set(dias), h = hoje();
+  const resposta = await fetch('/api/estudo');
+  const registros = resposta.ok ? await resposta.json() : [];
 
-  // quem ainda não estudou hoje não perde a sequência até o dia acabar
-  let atual = 0;
-  for (let n = marcados.has(h) ? h : h - 1; marcados.has(n); n--) atual++;
-  let maior = 0, corrida = 0;
-  dias.forEach((n, i) => { corrida = n - 1 === dias[i - 1] ? corrida + 1 : 1; maior = Math.max(maior, corrida); });
+  const porDia = new Map(registros.map(registro => [numero(registro.dia), registro]));
+  const dias = registros
+    .filter(estudou)
+    .map(registro => numero(registro.dia))
+    .sort((diaA, diaB) => diaA - diaB);
+  const marcados = new Set(dias);
+  const diaDeHoje = hoje();
 
-  return { porDia, dias, marcados, hoje: marcados.has(h), atual, maior, segundos: registros.reduce((s, d) => s + d.segundos, 0) };
+  return {
+    porDia,
+    dias,
+    marcados,
+    hoje: marcados.has(diaDeHoje),
+    atual: sequenciaAtual(marcados, diaDeHoje),
+    maior: maiorSequencia(dias),
+    segundos: registros.reduce((soma, registro) => soma + registro.segundos, 0),
+  };
 }

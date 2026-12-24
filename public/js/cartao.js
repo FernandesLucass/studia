@@ -3,11 +3,31 @@ import { el, feitos } from './util.js';
 import { ir } from './telas.js';
 import { capa } from './meta.js';
 
-export const porcento = l => l.length ? Math.floor(feitos(l) / l.length * 100) : 0;
-export const linha = l => el('progress', { value: feitos(l), max: l.length || 1 });
+// porcentagem de arquivos vistos, de 0 a 100
+export function porcento(lista) {
+  if (!lista.length) {
+    return 0;
+  }
+  return Math.floor(feitos(lista) / lista.length * 100);
+}
 
-export const cartao = (curso, lista, { topico = '', data = '' }) => el('button', { className: 'cartao', onclick: () => ir(curso, null) },
-  capa(curso), linha(lista),
-  el('div', { className: 'cartao-info' },
-    el('small', { textContent: `${porcento(lista)}% · ${feitos(lista)} de ${lista.length}` + (topico && ' · ' + topico) }),
-    el('small', { textContent: data })));
+// barra de progresso
+export function linha(lista) {
+  return el('progress', { value: feitos(lista), max: lista.length || 1 });
+}
+
+export function cartao(curso, lista, { topico = '', data = '' }) {
+  let resumo = `${porcento(lista)}% · ${feitos(lista)} de ${lista.length}`;
+  if (topico) {
+    resumo += ` · ${topico}`;
+  }
+
+  const informacoes = el('div', { className: 'cartao-info' },
+    el('small', { textContent: resumo }),
+    el('small', { textContent: data }));
+
+  return el('button', { className: 'cartao', onclick: () => ir(curso, null) },
+    capa(curso),
+    linha(lista),
+    informacoes);
+}

@@ -1,17 +1,47 @@
 // Tema claro, escuro ou automático (segue o sistema).
-const html = document.documentElement, sistema = matchMedia('(prefers-color-scheme: light)');
-export const temaEscolhido = () => localStorage.tema || 'escuro';
-const real = () => temaEscolhido() !== 'auto' ? temaEscolhido() : sistema.matches ? 'claro' : 'escuro';
+const html = document.documentElement;
+const sistemaClaro = matchMedia('(prefers-color-scheme: light)');
+
+// o que o usuário escolheu: 'claro', 'escuro' ou 'auto'
+export function temaEscolhido() {
+  return localStorage.tema || 'escuro';
+}
+
+// o que aparece na tela: 'claro' ou 'escuro'
+function temaReal() {
+  const escolhido = temaEscolhido();
+  if (escolhido !== 'auto') {
+    return escolhido;
+  }
+  return sistemaClaro.matches ? 'claro' : 'escuro';
+}
+
+function aplicarTema() {
+  html.dataset.tema = temaReal();
+}
 
 export function escolherTema(tema) {
   localStorage.tema = tema;
-  const trocar = () => { html.dataset.tema = real(); };
-  if (html.dataset.tema !== real() && document.startViewTransition)
-    document.startViewTransition(trocar).ready.catch(() => {}); // trocou de novo antes de a animação acabar
-  else trocar();
+
+  const vaiMudar = html.dataset.tema !== temaReal();
+  if (vaiMudar && document.startViewTransition) {
+    const transicao = document.startViewTransition(aplicarTema);
+    transicao.ready.catch(() => {}); // trocou de novo antes de a animação acabar
+  } else {
+    aplicarTema();
+  }
+
   dispatchEvent(new Event('tema')); // a tela de configurações acompanha
 }
-export const alternarTema = () => escolherTema(real() === 'claro' ? 'escuro' : 'claro');
 
-html.dataset.tema = real();
-sistema.addEventListener('change', () => { if (temaEscolhido() === 'auto') escolherTema('auto'); });
+export function alternarTema() {
+  escolherTema(temaReal() === 'claro' ? 'escuro' : 'claro');
+}
+
+aplicarTema();
+
+sistemaClaro.addEventListener('change', () => {
+  if (temaEscolhido() === 'auto') {
+    escolherTema('auto');
+  }
+});
