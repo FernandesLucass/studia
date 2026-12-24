@@ -5,6 +5,8 @@ import { el } from '../base/util.js';
 const LARGURA = 1280;
 const ALTURA = 720;
 
+export const TAMANHO_IDEAL = `${LARGURA} × ${ALTURA}`;
+
 const ZOOM_MAXIMO = 3;
 const PASSO_DO_TECLADO = 20;
 
@@ -36,6 +38,19 @@ function desenharNoCentro(pincel, imagem, escala, x = 0, y = 0) {
   const esquerda = (LARGURA - largura) / 2 + x;
   const topo = (ALTURA - altura) / 2 + y;
   pincel.drawImage(imagem, esquerda, topo, largura, altura);
+}
+
+// a imagem é pequena quando precisa ser esticada para preencher a capa
+function criarAvisoDeTamanho(imagem) {
+  const tamanho = `Sua imagem: ${imagem.width} × ${imagem.height}.`;
+  const pequena = escalaParaPreencher(imagem) > 1;
+
+  return el('small', {
+    className: pequena ? 'imagem-pequena' : '',
+    textContent: pequena
+      ? `${tamanho} Ela é menor que o ideal (${TAMANHO_IDEAL}) e pode ficar embaçada.`
+      : `${tamanho} Tem um bom tamanho para a capa.`,
+  });
 }
 
 // a própria imagem desfocada, para ocupar o espaço que sobra dos lados
@@ -166,6 +181,7 @@ export function ajustarImagem(imagem, ajuste, aoUsar) {
     el('p', { textContent: 'Arraste para mudar a posição e use a barra para o tamanho.' }),
     tela,
     tamanhos,
+    criarAvisoDeTamanho(imagem),
     botoes);
 
   janela.onclose = () => janela.remove();

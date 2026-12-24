@@ -2,7 +2,7 @@
 import { el, estado, info, nomeDe, salvar, enviar, carregar } from '../base/util.js';
 import { capa, duracoes, horas, metaDe } from '../base/meta.js';
 import { seletorTopico } from './topicos.js';
-import { ajustarImagem } from './ajustar-imagem.js';
+import { ajustarImagem, TAMANHO_IDEAL } from './ajustar-imagem.js';
 import { acoesCurso } from './acoes-curso.js';
 import { vigiar, esquecerPendencias } from '../base/saida.js';
 
@@ -277,6 +277,9 @@ export function personalizar(app, curso, novo, voltar, editando) {
     textContent: 'Ajustar imagem',
     onclick: ajustarDeNovo,
   });
+  const dicaDaImagem = el('small', {
+    textContent: `Tamanho ideal: ${TAMANHO_IDEAL} ou maior, deitada (16:9).`,
+  });
   const botoesDaImagem = el('div', { className: 'botoes-imagem' },
     botaoEnviar,
     botaoAjustar,
@@ -288,7 +291,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
     criarCampo('Professor', meta.professor, mudarProfessor),
     seletorTopico(estado.topicos, meta.topico || '', mudarTopico),
     el('div', { className: 'grupo' }, 'Cor da capa', criarCores(mudarCor)),
-    el('div', { className: 'grupo' }, 'Ou use uma imagem', botoesDaImagem));
+    el('div', { className: 'grupo' }, 'Ou use uma imagem', botoesDaImagem, dicaDaImagem));
 
   const colunas = el('div', { className: 'colunas' },
     formulario,

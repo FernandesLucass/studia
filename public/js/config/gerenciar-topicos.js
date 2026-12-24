@@ -8,6 +8,7 @@ import {
   apagarTopico,
   TAMANHO_DO_TOPICO,
 } from '../base/topicos.js';
+import { vigiar, aoSair, temPendencia } from '../base/saida.js';
 import { icone } from '../componentes/icones.js';
 import { confirmar } from '../componentes/dialogo.js';
 
@@ -35,6 +36,7 @@ function textoAoApagar(quantidade) {
 
 // Formulário com um campo, usado para criar e para renomear.
 // aoEnviar(nome) devolve a mensagem de erro, ou null se deu certo
+// aoCancelar é opcional: sem ele, não há botão Cancelar
 function criarFormulario({ valor, dica, rotulo, aoEnviar, aoCancelar }) {
   const campo = el('input', {
     value: valor,
@@ -75,6 +77,18 @@ function criarFormulario({ valor, dica, rotulo, aoEnviar, aoCancelar }) {
   }
 
   formulario.append(aviso);
+
+  function limpar() {
+    campo.value = valor;
+  }
+
+  vigiar(formulario, {
+    temMudanca: () => campo.value.trim() !== valor,
+    descartar: aoCancelar || limpar,
+    titulo: 'Sair sem salvar o tópico?',
+    texto: 'O nome que você escreveu ainda não foi salvo.',
+    botao: 'Sair sem salvar',
+  });
   return { formulario, campo };
 }
 
@@ -122,11 +136,14 @@ export function gerenciarTopicos() {
       el('strong', { textContent: topico }),
       el('small', { textContent: textoDaContagem(quantidade) }));
     const botoes = el('div', { className: 'opcoes' },
-      el('button', { title: `Renomear ${topico}`, onclick: editar }, icone('editar')),
+      el('button', {
+        title: `Renomear ${topico}`,
+        onclick: () => aoSair(editar, linhas), // só um tópico fica em edição por vez
+      }, icone('editar')),
       el('button', {
         className: 'lixeira',
         title: `Apagar ${topico}`,
-        onclick: perguntar,
+        onclick: () => aoSair(perguntar, linhas),
       }, icone('lixeira')));
 
     const linha = el('div', { className: 'ajuste topico-linha' },
@@ -136,6 +153,11 @@ export function gerenciarTopicos() {
   }
 
   async function criar(nome) {
+    // criar redesenha a lista, e o nome que está sendo editado nela seria perdido
+    if (temPendencia(linhas)) {
+      return 'Salve ou cancele antes o tópico que você está renomeando.';
+    }
+
     const erro = await criarTopico(nome);
     if (!erro) {
       desenhar();
