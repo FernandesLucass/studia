@@ -3,7 +3,7 @@ import { el, estado, nomeDe, feitos, enviar, carregar, iniciada } from './util.j
 import { icone } from './icones.js';
 import { ir } from './telas.js';
 import { capa, titulo, metaDe, duracoes, horas } from './meta.js';
-import { personalizar } from './personalizar.js';
+import { personalizar, desfazerImportacao } from './personalizar.js';
 import { confirmar } from './dialogo.js';
 import { ordenar, menuOrdem } from './ordenar.js';
 import { cartao, porcento, linha } from './cartao.js';
@@ -229,6 +229,8 @@ export function inicio(app) {
 // ---------- adicionar curso ----------
 
 async function importar(app, pasta) {
+  const telaDeOrigem = app.firstChild;
+
   if (estado.cursos.has(pasta)) {
     inicio(app);
     confirmar(
@@ -242,6 +244,11 @@ async function importar(app, pasta) {
 
   await enviar('/api/cursos', { pasta });
   await carregar();
+
+  if (!telaDeOrigem.isConnected) {
+    await desfazerImportacao(pasta); // clicou em Voltar durante a leitura
+    return;
+  }
   personalizar(app, pasta, true, () => inicio(app));
 }
 

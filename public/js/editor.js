@@ -1,5 +1,6 @@
 // Campo de texto formatado, usado para criar e editar comentários.
 import { el } from './util.js';
+import { vigiar } from './saida.js';
 
 // ---------- tempo do vídeo ----------
 
@@ -135,6 +136,7 @@ export function criarEditor({ m: video, temTempo, inicial = '', aoSalvar, aoCanc
   editor.dataset.dica = dicaDoTempo + 'Enter salva, Shift+Enter pula linha';
 
   const { botoes, marcarAtivos } = criarFormatacao(editor);
+  const original = limpar(editor.innerHTML);
   let salvando = false;
 
   function cancelar() {
@@ -143,6 +145,16 @@ export function criarEditor({ m: video, temTempo, inicial = '', aoSalvar, aoCanc
     if (aoCancelar) {
       aoCancelar();
     }
+  }
+
+  function temMudanca() {
+    if (salvando) {
+      return false;
+    }
+    if (!editor.textContent.trim()) {
+      return Boolean(inicial); // apagou tudo o que a nota tinha
+    }
+    return limpar(editor.innerHTML) !== original;
   }
 
   // o primeiro tempo escrito no texto, em segundos; null se não houver
@@ -226,6 +238,14 @@ export function criarEditor({ m: video, temTempo, inicial = '', aoSalvar, aoCanc
   editor.onmouseup = marcarAtivos;
   editor.oninput = marcarAtivos;
   editor.addEventListener('focus', () => setTimeout(marcarAtivos));
+
+  vigiar(caixa, {
+    temMudanca,
+    descartar: cancelar,
+    titulo: 'Sair sem salvar a anotação?',
+    texto: 'O que você escreveu ainda não foi salvo e será perdido.',
+    botao: 'Sair sem salvar',
+  });
 
   return { caixa, focar: () => editor.focus() };
 }

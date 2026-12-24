@@ -2,6 +2,7 @@
 import { el, tipo, enviar } from './util.js';
 import { criarEditor } from './editor.js';
 import { conteudo, ligar, opcoes } from './nota.js';
+import { aoSair } from './saida.js';
 
 export async function comentarios(palco, chave, midia) {
   const temTempo = tipo(chave)[1] === 'video';
@@ -46,12 +47,13 @@ export async function comentarios(palco, chave, midia) {
     }
 
     function apagar() {
-      return enviarNota({ apagar: nota.id });
+      enviarNota({ apagar: nota.id });
     }
 
     const bloco = el('div', { className: 'nota' },
       texto,
-      opcoes(editar, apagar));
+      // as duas ações redesenham a lista, onde outra nota pode estar em edição
+      opcoes(() => aoSair(editar, lista), () => aoSair(apagar, lista)));
     return bloco;
   }
 

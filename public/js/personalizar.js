@@ -3,6 +3,7 @@ import { el, estado, info, nomeDe, salvar, enviar, carregar } from './util.js';
 import { capa, duracoes, horas, metaDe } from './meta.js';
 import { seletorTopico } from './topicos.js';
 import { acoesCurso } from './acoes-curso.js';
+import { vigiar, esquecerPendencias } from './saida.js';
 
 const TOPICOS = ['Programação', 'Design', 'Negócios', 'Idiomas', 'Projetos & Prática'];
 const CORES = [200, 230, 265, 320, 355, 25, 150, 175]; // matizes, de 0 a 360
@@ -141,6 +142,12 @@ function criarRodape(curso, botaoCancelar, botaoSalvar) {
     barra);
 }
 
+// o curso entra no banco assim que a pasta é escolhida; isto tira ele de lá
+export async function desfazerImportacao(curso) {
+  await enviar('/api/cursos', { pasta: curso, remover: true });
+  await carregar();
+}
+
 // novo: o curso acabou de ser importado · voltar: abre a tela anterior
 // editando: o curso já estava na biblioteca
 export function personalizar(app, curso, novo, voltar, editando) {
@@ -163,10 +170,13 @@ export function personalizar(app, curso, novo, voltar, editando) {
     return JSON.stringify({ ...meta, capa: meta.capa || 0 });
   }
 
+  function mudou() {
+    return Boolean(imagem) || retrato() !== original;
+  }
+
   // na edição, o botão Cancelar só fica ativo se algo mudou
   function conferir() {
-    const nadaMudou = !imagem && retrato() === original;
-    botaoCancelar.disabled = editando && nadaMudou;
+    botaoCancelar.disabled = editando && !mudou();
   }
 
   function desenhar() {
@@ -213,6 +223,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
 
     info(curso).meta = meta;
     await salvar(curso);
+    esquecerPendencias();
     voltar();
   }
 
@@ -223,8 +234,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
     }
 
     if (novo) {
-      await enviar('/api/cursos', { pasta: curso, remover: true });
-      await carregar();
+      await desfazerImportacao(curso);
     }
     voltar();
   }
@@ -247,10 +257,30 @@ export function personalizar(app, curso, novo, voltar, editando) {
     formulario,
     criarConteudo(curso, lista));
 
-  desenhar();
-  app.replaceChildren(el('div', { className: 'inicio importacao' },
+  const tela = el('div', { className: 'inicio importacao' },
     criarTopo(curso, editando),
     criarTotal(curso, lista),
     colunas,
-    criarRodape(curso, botaoCancelar, botaoSalvar)));
+    criarRodape(curso, botaoCancelar, botaoSalvar));
+
+  if (novo) {
+    vigiar(tela, {
+      temMudanca: () => true, // o curso só fica se a pessoa confirmar
+      descartar: () => desfazerImportacao(curso),
+      titulo: 'Sair sem adicionar o curso?',
+      texto: 'Este curso ainda não foi adicionado à sua biblioteca.',
+      botao: 'Sair sem adicionar',
+    });
+  } else {
+    vigiar(tela, {
+      temMudanca: mudou,
+      descartar: () => {}, // nada foi enviado ainda, então não há o que desfazer
+      titulo: 'Sair sem salvar o curso?',
+      texto: 'As mudanças que você fez neste curso serão perdidas.',
+      botao: 'Sair sem salvar',
+    });
+  }
+
+  desenhar();
+  app.replaceChildren(tela);
 }

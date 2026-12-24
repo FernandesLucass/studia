@@ -2,9 +2,17 @@
 import { el } from './util.js';
 
 // rotulo: texto do botão que confirma · acao: o que fazer ao confirmar · classe: estilo do botão
-export function confirmar(titulo, texto, rotulo, acao, classe = '') {
+// rotuloCancelar: texto do botão que só fecha a janela
+export function confirmar(
+  titulo,
+  texto,
+  rotulo,
+  acao,
+  classe = '',
+  rotuloCancelar = 'Cancelar',
+) {
   const botaoCancelar = el('button', {
-    textContent: 'Cancelar',
+    textContent: rotuloCancelar,
     onclick: () => janela.close(),
   });
   const botaoConfirmar = el('button', {

@@ -1,12 +1,13 @@
 // Botões de filtro com o destaque que desliza e o conteúdo que entra de lado.
 import { el } from './util.js';
+import { aoSair } from './saida.js';
 
 // opcoes: nomes dos filtros · aoTrocar(nome): desenha o conteúdo novo dentro de "area"
 export function criarFiltros(opcoes, atual, area, aoTrocar) {
   const pilula = el('span', { className: 'pilula' });
   const botoes = opcoes.map(nome => el('button', {
     textContent: nome,
-    onclick: () => trocar(nome),
+    onclick: () => pedirTroca(nome),
   }));
   const bloco = el('div', { className: 'filtros' }, pilula, ...botoes);
 
@@ -42,11 +43,14 @@ export function criarFiltros(opcoes, atual, area, aoTrocar) {
     pilula.animate(quadros, { duration: 900, easing: 'cubic-bezier(.45,0,.15,1)' });
   }
 
-  function trocar(nome) {
-    if (nome === atual) {
-      return;
+  // o conteúdo é redesenhado, então pergunta antes se houver algo não salvo nele
+  function pedirTroca(nome) {
+    if (nome !== atual) {
+      aoSair(() => trocar(nome), area);
     }
+  }
 
+  function trocar(nome) {
     // o conteúdo entra pelo lado em que está o filtro clicado: 1 = direita, -1 = esquerda
     const lado = opcoes.indexOf(nome) > opcoes.indexOf(atual) ? 1 : -1;
     atual = nome;

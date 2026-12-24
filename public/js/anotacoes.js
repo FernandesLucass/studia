@@ -6,6 +6,7 @@ import { criarEditor, tempo } from './editor.js';
 import { conteudo, ligar, opcoes } from './nota.js';
 import { criarFiltros } from './filtros.js';
 import { vazio } from './vazio.js';
+import { aoSair } from './saida.js';
 
 // fica fora da função para a aba continuar escolhida ao voltar para a tela
 let aba = 'Recentes';
@@ -104,7 +105,7 @@ function criarCartao({ curso, chave, nota }, mandar) {
   }
 
   function apagar() {
-    return mandar(chave, { apagar: nota.id });
+    mandar(chave, { apagar: nota.id });
   }
 
   const foto = criarFoto(curso, nota, temTempo, abrir);
@@ -124,7 +125,8 @@ function criarCartao({ curso, chave, nota }, mandar) {
 
   const rodape = el('div', { className: 'rodape-nota' },
     el('small', { textContent: textoDaCriacao(nota) }),
-    opcoes(editar, apagar));
+    // as duas ações redesenham a tela, onde outra nota pode estar em edição
+    opcoes(() => aoSair(editar), () => aoSair(apagar)));
 
   return el('article', { className: 'cartao-nota', onclick: abrirPeloCard },
     foto,

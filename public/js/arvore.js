@@ -1,6 +1,7 @@
 // Menu lateral: pastas e aulas, iguais às do disco.
 import { el, estado, nomeDe, feitos, tipo, info, salvar } from './util.js';
 import { icone, pular } from './icones.js';
+import { aoSair } from './saida.js';
 
 // 4500 segundos viram "1h 15m"
 function formatarTempo(segundos) {
@@ -152,7 +153,7 @@ export function arvore(curso, lista, atual, abrir) {
       abrir(chave);
     }
 
-    const botao = el('button', { onclick: abrirAula },
+    const botao = el('button', { onclick: () => aoSair(abrirAula) },
       anel,
       iconeDaAula(chave),
       el('span', { className: 'nome', textContent: nomeDe(chave) }),

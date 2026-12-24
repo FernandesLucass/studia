@@ -2,6 +2,7 @@
 import { el, estado, nomeDe } from './util.js';
 import { ajuste } from './ajustes.js';
 import { irPara } from './acoes.js';
+import { aoSair, temPendencia } from './saida.js';
 
 // devolve a função que cancela a contagem
 export function contagem(quadro, proximo) {
@@ -19,6 +20,15 @@ export function contagem(quadro, proximo) {
     irPara(proximo);
   }
 
+  // quem está escrevendo uma nota não é tirado da aula
+  function seguirSozinho() {
+    if (temPendencia()) {
+      parar();
+    } else {
+      seguir();
+    }
+  }
+
   function escreverTempo() {
     tempo.textContent = `Próxima lição em ${segundosRestantes}s`;
   }
@@ -28,15 +38,20 @@ export function contagem(quadro, proximo) {
     if (segundosRestantes > 0) {
       escreverTempo();
     } else {
-      seguir();
+      seguirSozinho();
     }
   }
 
   const tempo = el('strong');
   const nomeSemExtensao = nomeDe(proximo).replace(/\.[^.]+$/, '');
+  const botaoAssistir = el('button', {
+    className: 'principal',
+    textContent: 'Assistir agora',
+    onclick: () => aoSair(seguir),
+  });
   const botoes = el('div', {},
     el('button', { textContent: 'Cancelar', onclick: parar }),
-    el('button', { className: 'principal', textContent: 'Assistir agora', onclick: seguir }));
+    botaoAssistir);
   const aviso = el('div', { className: 'proxima' },
     tempo,
     el('span', { textContent: nomeSemExtensao }),
@@ -44,7 +59,7 @@ export function contagem(quadro, proximo) {
 
   // pausa de 0 segundos: abre a próxima direto, sem mostrar o aviso
   if (!segundosRestantes) {
-    seguir();
+    seguirSozinho();
     return parar;
   }
 

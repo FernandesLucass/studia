@@ -3,6 +3,7 @@ import { el, enviar, carregar } from './util.js';
 import { icone } from './icones.js';
 import { confirmar } from './dialogo.js';
 import { titulo } from './meta.js';
+import { esquecerPendencias } from './saida.js';
 
 const AVISO_REINICIAR = 'Apaga o que foi assistido: aulas concluídas e onde você parou. '
   + 'O curso volta para "Não iniciado". Anotações e favoritos continuam.';
@@ -33,6 +34,7 @@ function criarBotaoRemover(curso) {
   async function remover() {
     await enviar('/api/cursos', { pasta: curso, remover: true });
     await carregar();
+    esquecerPendencias();
     location.hash = '';
   }
 

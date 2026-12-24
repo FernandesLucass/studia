@@ -15,6 +15,7 @@ import { config } from './config.js';
 import { alternarTema } from './tema.js';
 import { progresso } from './progresso.js';
 import { vazio } from './vazio.js';
+import { aoSair, temPendencia } from './saida.js';
 
 const app = document.getElementById('app');
 const html = document.documentElement;
@@ -131,8 +132,11 @@ function abrirTela(nome) {
   }
 }
 
+let enderecoAberto = location.hash; // endereço da tela que está aparecendo
+
 // o endereço (depois do #) pode ser: um curso, "tela:nome", "editar:curso" ou vazio (início)
 function rota() {
+  enderecoAberto = location.hash;
   soltarVideo();
 
   const endereco = decodeURIComponent(location.hash.slice(1));
@@ -157,6 +161,45 @@ function rota() {
   atualizarLateral(naSala ? null : nomeDaTela);
 }
 
+// troca de tela, mas pergunta antes se houver algo não salvo
+function mudarDeTela() {
+  if (!temPendencia()) {
+    rota();
+    return;
+  }
+
+  // o endereço já mudou: volta ao da tela aberta até a pessoa decidir
+  const destino = location.hash;
+  history.replaceState(null, '', enderecoAberto || location.pathname);
+
+  aoSair(() => {
+    if (location.hash === destino) {
+      rota();
+    } else {
+      location.hash = destino;
+    }
+  });
+}
+
+// As telas de adicionar curso usam o mesmo endereço do início (vazio). Nelas, clicar em
+// "Painel" ou na logo não muda o endereço, então a troca é feita à mão.
+function voltarAoInicio(evento) {
+  const linkDoInicio = evento.target.closest('a[href="#"]');
+  const jaEstaNoInicio = app.querySelector('.home');
+
+  if (linkDoInicio && !location.hash && !jaEstaNoInicio) {
+    evento.preventDefault();
+    mudarDeTela();
+  }
+}
+
+// ao fechar ou recarregar a página, quem pergunta é o navegador
+function avisarAoFechar(evento) {
+  if (temPendencia()) {
+    evento.preventDefault();
+  }
+}
+
 // ---------- início do app ----------
 
 function mostrarErro(erro) {
@@ -164,5 +207,7 @@ function mostrarErro(erro) {
   app.textContent = 'Não consegui ler a biblioteca. Veja o terminal.';
 }
 
-onhashchange = rota;
+onhashchange = mudarDeTela;
+onbeforeunload = avisarAoFechar;
+addEventListener('click', voltarAoInicio);
 carregar().then(rota).catch(mostrarErro);
