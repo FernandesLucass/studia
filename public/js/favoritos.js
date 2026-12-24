@@ -7,76 +7,191 @@ import { cartao } from './cartao.js';
 import { criarFiltros } from './filtros.js';
 import { vazio } from './vazio.js';
 
+// fica fora da função para a aba continuar escolhida ao voltar para a tela
 let aba = 'Cursos';
-const ehFavorito = k => !!estado.progresso[k]?.fav;
-const cursosFavoritos = () => [...estado.cursos].filter(([c]) => ehFavorito(c));
-const licoesFavoritas = () => [...estado.cursos].map(([c, l]) => [c, l.filter(ehFavorito)]).filter(([, l]) => l.length);
-const irParaBiblioteca = () => location.hash = '';
+
+// ---------- o que é favorito ----------
+
+function ehFavorito(chave) {
+  return Boolean(estado.progresso[chave]?.fav);
+}
+
+// lista de [curso, arquivos], só com os cursos favoritos
+function cursosFavoritos() {
+  return [...estado.cursos].filter(([curso]) => ehFavorito(curso));
+}
+
+// lista de [curso, lições favoritas], sem os cursos que não têm nenhuma
+function licoesFavoritas() {
+  return [...estado.cursos]
+    .map(([curso, lista]) => [curso, lista.filter(ehFavorito)])
+    .filter(([, licoes]) => licoes.length);
+}
+
+// ---------- cards ----------
 
 // "Hoje", "Ontem", "Há 3 dias" ou a data da última aula assistida
 function quando(lista) {
-  const em = Math.max(0, ...lista.filter(iniciada).map(k => estado.progresso[k].em || 0));
-  if (!em) return '';
-  const dias = diasAtras(em);
-  if (dias <= 0) return 'Hoje';
-  if (dias === 1) return 'Ontem';
-  return dias < 7 ? `Há ${dias} dias` : new Date(em).toLocaleDateString('pt-BR');
+  const momentos = lista
+    .filter(iniciada)
+    .map(chave => estado.progresso[chave].em || 0);
+  const ultimaVez = Math.max(0, ...momentos);
+  if (!ultimaVez) {
+    return '';
+  }
+
+  const dias = diasAtras(ultimaVez);
+  if (dias <= 0) {
+    return 'Hoje';
+  }
+  if (dias === 1) {
+    return 'Ontem';
+  }
+  if (dias < 7) {
+    return `Há ${dias} dias`;
+  }
+  return new Date(ultimaVez).toLocaleDateString('pt-BR');
 }
 
 // botão de favoritar de um curso ou lição
 // desmarcar não some com o item na hora, assim dá para voltar atrás
-function marcador(k, classe, simbolo, contar) {
-  const b = el('button', { className: classe + ' ativo', title: 'Remover dos favoritos', onclick: () => {
-    const d = info(k);
-    d.fav = !d.fav; salvar(k); contar();
-    b.classList.toggle('ativo', d.fav);
-    b.title = d.fav ? 'Remover dos favoritos' : 'Favoritar';
-    if (d.fav) pular(b.firstChild);
-  } }, icone(simbolo));
-  return b;
+function criarMarcador(chave, classe, simbolo, contar) {
+  function alternar() {
+    const dados = info(chave);
+    dados.fav = !dados.fav;
+    salvar(chave);
+    contar();
+
+    botao.classList.toggle('ativo', dados.fav);
+    botao.title = dados.fav ? 'Remover dos favoritos' : 'Favoritar';
+    if (dados.fav) {
+      pular(botao.firstChild);
+    }
+  }
+
+  const botao = el('button', {
+    className: classe + ' ativo',
+    title: 'Remover dos favoritos',
+    onclick: alternar,
+  }, icone(simbolo));
+  return botao;
 }
 
-const cartaoFavorito = (curso, lista, contar) => el('div', { className: 'cartao-favorito' },
-  cartao(curso, lista, { data: quando(lista) }), marcador(curso, 'marca', 'favorito', contar));
+function criarCurso(curso, lista, contar) {
+  return el('div', { className: 'cartao-favorito' },
+    cartao(curso, lista, { data: quando(lista) }),
+    criarMarcador(curso, 'marca', 'favorito', contar));
+}
 
-function licao(curso, k, contar) {
+function criarLicao(curso, chave, contar) {
   const tempo = el('small'); // fica vazio em PDFs e imagens
-  duracoes(curso).then(t => { if (t[k]) tempo.textContent = horas(Math.max(60, t[k])); });
-  const abrir = el('button', { className: 'licao-abrir', onclick: () => ir(curso, k) }, capa(curso),
-    el('span', { className: 'nome' }, nomeDe(k).replace(/\.[^.]+$/, ''), el('small', { textContent: titulo(curso) })), tempo);
-  return el('div', { className: 'licao' }, abrir, marcador(k, 'marca-licao', 'coracao', contar));
+  duracoes(curso).then(tempos => {
+    if (tempos[chave]) {
+      tempo.textContent = horas(Math.max(60, tempos[chave])); // no mínimo 1min
+    }
+  });
+
+  const nome = el('span', { className: 'nome' },
+    nomeDe(chave).replace(/\.[^.]+$/, ''),
+    el('small', { textContent: titulo(curso) }));
+  const botaoAbrir = el('button', { className: 'licao-abrir', onclick: () => ir(curso, chave) },
+    capa(curso),
+    nome,
+    tempo);
+
+  return el('div', { className: 'licao' },
+    botaoAbrir,
+    criarMarcador(chave, 'marca-licao', 'coracao', contar));
 }
+
+// ---------- abas ----------
+
+function irParaBiblioteca() {
+  location.hash = '';
+}
+
+function criarAbaCursos(contar) {
+  const cards = cursosFavoritos().map(([curso, lista]) => criarCurso(curso, lista, contar));
+  if (cards.length) {
+    return [el('div', { className: 'grade' }, ...cards)];
+  }
+
+  const aviso = vazio({
+    simbolo: 'favorito',
+    titulo: 'Nenhum curso favorito ainda',
+    texto: 'Abra um curso e clique na bandeirinha no topo. Ele vai esperar por você aqui.',
+    botao: 'Ir para a biblioteca',
+    acao: irParaBiblioteca,
+  });
+  return [aviso];
+}
+
+function criarAbaLicoes(contar) {
+  const grupos = licoesFavoritas().map(([curso, licoes]) => {
+    const linhas = licoes.map(chave => criarLicao(curso, chave, contar));
+    return el('section', { className: 'grupo-licoes' },
+      el('h2', { textContent: titulo(curso) }),
+      el('div', { className: 'licoes' }, ...linhas));
+  });
+  if (grupos.length) {
+    return grupos;
+  }
+
+  const aviso = vazio({
+    simbolo: 'coracao',
+    titulo: 'Nenhuma lição favorita ainda',
+    texto: 'Abra uma aula e clique no coração. Ela vai esperar por você aqui.',
+    botao: 'Ir para a biblioteca',
+    acao: irParaBiblioteca,
+  });
+  return [aviso];
+}
+
+// ---------- tela ----------
 
 export function favoritos(app) {
   const area = el('div');
-  const desenhar = () => {
-    if (aba === 'Cursos') {
-      const cards = cursosFavoritos().map(([c, l]) => cartaoFavorito(c, l, contar));
-      area.replaceChildren(cards.length ? el('div', { className: 'grade' }, ...cards)
-        : vazio({ simbolo: 'favorito', titulo: 'Nenhum curso favorito ainda',
-          texto: 'Abra um curso e clique na bandeirinha no topo. Ele vai esperar por você aqui.',
-          botao: 'Ir para a biblioteca', acao: irParaBiblioteca }));
-    } else {
-      const grupos = licoesFavoritas().map(([c, l]) => el('section', { className: 'grupo-licoes' },
-        el('h2', { textContent: titulo(c) }), el('div', { className: 'licoes' }, ...l.map(k => licao(c, k, contar)))));
-      area.replaceChildren(...(grupos.length ? grupos
-        : [vazio({ simbolo: 'coracao', titulo: 'Nenhuma lição favorita ainda',
-          texto: 'Abra uma aula e clique no coração. Ela vai esperar por você aqui.',
-          botao: 'Ir para a biblioteca', acao: irParaBiblioteca })]));
-    }
-  };
-  const { bloco, botoes, mover, entrar } = criarFiltros(['Cursos', 'Lições'], aba, area, nome => { aba = nome; desenhar(); });
-  const numeros = botoes.map(b => { const n = el('small'); b.append(n); return n; });
-  function contar() {
-    numeros[0].textContent = cursosFavoritos().length;
-    numeros[1].textContent = licoesFavoritas().reduce((s, [, l]) => s + l.length, 0);
-    if (bloco.isConnected) mover();
+
+  function desenhar() {
+    const elementos = aba === 'Cursos' ? criarAbaCursos(contar) : criarAbaLicoes(contar);
+    area.replaceChildren(...elementos);
   }
 
-  contar(); desenhar();
+  function trocarAba(nome) {
+    aba = nome;
+    desenhar();
+  }
+
+  const filtros = criarFiltros(['Cursos', 'Lições'], aba, area, trocarAba);
+  const totalDeCursos = el('small');
+  const totalDeLicoes = el('small');
+  filtros.botoes[0].append(totalDeCursos);
+  filtros.botoes[1].append(totalDeLicoes);
+
+  // atualiza os números ao lado do nome de cada aba
+  function contar() {
+    const quantidades = licoesFavoritas().map(([, licoes]) => licoes.length);
+    totalDeCursos.textContent = cursosFavoritos().length;
+    totalDeLicoes.textContent = quantidades.reduce((soma, quantidade) => soma + quantidade, 0);
+
+    // a largura dos botões pode ter mudado, então o destaque se ajusta
+    if (filtros.bloco.isConnected) {
+      filtros.mover();
+    }
+  }
+
+  contar();
+  desenhar();
+
+  const textos = el('div', {},
+    el('h1', { textContent: 'Favoritos' }),
+    el('small', { textContent: 'Os cursos e as lições que você quer rever.' }));
+  const topo = el('div', { className: 'topo' },
+    textos,
+    filtros.bloco);
+
   app.replaceChildren(el('div', { className: 'inicio home com-abas' },
-    el('div', { className: 'topo' },
-      el('div', {}, el('h1', { textContent: 'Favoritos' }),
-        el('small', { textContent: 'Os cursos e as lições que você quer rever.' })), bloco), area));
-  entrar();
+    topo,
+    area));
+  filtros.entrar(); // só funciona com os botões já na tela
 }

@@ -4,21 +4,50 @@ import { confirmar } from './dialogo.js';
 
 async function importar(arquivo) {
   try {
-    const r = await fetch('/api/restaurar', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: arquivo });
-    if (!r.ok) throw new Error(r.status);
-    const { erro } = await r.json();
-    if (erro) return alert(erro + ' Nada foi alterado.');
+    const resposta = await fetch('/api/restaurar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: arquivo,
+    });
+    if (!resposta.ok) {
+      throw new Error(resposta.status);
+    }
+
+    const { erro } = await resposta.json();
+    if (erro) {
+      alert(erro + ' Nada foi alterado.');
+      return;
+    }
     location.replace('/'); // recarrega já com os dados da cópia
-  } catch (e) { console.error(e); alert('Não consegui importar a cópia. Veja o terminal.'); }
+  } catch (erro) {
+    console.error(erro);
+    alert('Não consegui importar a cópia. Veja o terminal.');
+  }
 }
 
 export function botaoImportar() {
-  const campo = el('input', { type: 'file', accept: '.db', hidden: true, onchange: () => {
-    const [arquivo] = campo.files;
+  function perguntar() {
+    const arquivo = campo.files[0];
     campo.value = ''; // permite escolher o mesmo arquivo de novo
-    if (arquivo) confirmar('Importar esta cópia?',
-      `Os cursos, o progresso e as anotações de agora serão trocados pelos que estão em "${arquivo.name}". Não dá para desfazer.`,
-      'Importar', () => importar(arquivo));
-  } });
-  return el('span', {}, campo, el('button', { textContent: 'Importar', onclick: () => campo.click() }));
+    if (!arquivo) {
+      return;
+    }
+
+    const aviso = 'Os cursos, o progresso e as anotações de agora serão trocados '
+      + `pelos que estão em "${arquivo.name}". Não dá para desfazer.`;
+    confirmar('Importar esta cópia?', aviso, 'Importar', () => importar(arquivo));
+  }
+
+  // o campo de arquivo fica escondido e é aberto pelo botão
+  const campo = el('input', {
+    type: 'file',
+    accept: '.db',
+    hidden: true,
+    onchange: perguntar,
+  });
+  const botao = el('button', { textContent: 'Importar', onclick: () => campo.click() });
+
+  return el('span', {},
+    campo,
+    botao);
 }

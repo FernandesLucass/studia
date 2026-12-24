@@ -7,81 +7,258 @@ import { conteudo, ligar, opcoes } from './nota.js';
 import { criarFiltros } from './filtros.js';
 import { vazio } from './vazio.js';
 
+// fica fora da função para a aba continuar escolhida ao voltar para a tela
 let aba = 'Recentes';
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-const hora = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-function dia(data) {
-  if (!data) return 'Sem data';
-  const dias = diasAtras(data), d = new Date(data);
-  if (dias <= 0) return 'Hoje';
-  if (dias === 1) return 'Ontem';
-  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long',
-    year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+// ---------- textos ----------
+
+function plural(quantidade, um, varios) {
+  const palavra = quantidade === 1 ? um : varios;
+  return `${quantidade} ${palavra}`;
 }
 
-function cartao({ curso, k, n }, mandar) {
-  const temTempo = tipo(k)[1] === 'video', html = conteudo(n, temTempo), recentes = aba === 'Recentes';
-  const abrir = momento => ir(curso, k, momento);
+// "14:05"
+function textoDaHora(data) {
+  const formato = { hour: '2-digit', minute: '2-digit' };
+  return new Date(data).toLocaleTimeString('pt-BR', formato);
+}
 
+// "Hoje", "Ontem", "3 de maio" ou "3 de maio de 2024"
+function textoDoDia(data) {
+  if (!data) {
+    return 'Sem data';
+  }
+
+  const dias = diasAtras(data);
+  if (dias <= 0) {
+    return 'Hoje';
+  }
+  if (dias === 1) {
+    return 'Ontem';
+  }
+
+  const dia = new Date(data);
+  const formato = { day: 'numeric', month: 'long' };
+  if (dia.getFullYear() !== new Date().getFullYear()) {
+    formato.year = 'numeric';
+  }
+  return dia.toLocaleDateString('pt-BR', formato);
+}
+
+// na aba Recentes, o dia já aparece no título do grupo
+function textoDaCriacao(nota) {
+  if (!nota.criadaEm) {
+    return '';
+  }
+  if (aba === 'Recentes') {
+    return textoDaHora(nota.criadaEm);
+  }
+  return `${textoDoDia(nota.criadaEm)}, ${textoDaHora(nota.criadaEm)}`;
+}
+
+// ---------- card ----------
+
+// abrir(momento): abre a aula; o momento, em segundos, é opcional
+function criarFoto(curso, nota, temTempo, abrir) {
   const foto = capa(curso);
-  if (temTempo && n.t != null) foto.append(el('button', { className: 'selo-tempo', title: 'Ir para este momento',
-    textContent: '▶ ' + tempo(n.t), onclick: () => abrir(n.t) }));
-  const texto = el('div', { className: 'texto', innerHTML: html });
-  if (temTempo) ligar(texto, abrir);
 
-  const quando = !n.criadaEm ? '' : recentes ? hora(n.criadaEm) : `${dia(n.criadaEm)}, ${hora(n.criadaEm)}`;
-  const editar = () => {
-    const edicao = criarEditor({ temTempo, inicial: html,
-      aoSalvar: nota => mandar(k, { nota: { ...nota, id: n.id } }),
-      aoCancelar: () => edicao.caixa.replaceWith(texto, rodape) });
+  if (temTempo && nota.t != null) {
+    foto.append(el('button', {
+      className: 'selo-tempo',
+      title: 'Ir para este momento',
+      textContent: '▶ ' + tempo(nota.t),
+      onclick: () => abrir(nota.t),
+    }));
+  }
+  return foto;
+}
+
+// anotacao: { curso, chave, nota } · mandar(chave, dados): envia a mudança e redesenha a tela
+function criarCartao({ curso, chave, nota }, mandar) {
+  const temTempo = tipo(chave)[1] === 'video';
+  const html = conteudo(nota, temTempo);
+
+  function abrir(momento) {
+    ir(curso, chave, momento);
+  }
+
+  // o card inteiro abre a aula, menos os botões e o campo de edição
+  function abrirPeloCard(evento) {
+    if (!evento.target.closest('button,.caixa-nota')) {
+      abrir();
+    }
+  }
+
+  // troca o texto e o rodapé pelo campo de edição
+  function editar() {
+    const edicao = criarEditor({
+      temTempo,
+      inicial: html,
+      aoSalvar: notaNova => mandar(chave, { nota: { ...notaNova, id: nota.id } }),
+      aoCancelar: () => edicao.caixa.replaceWith(texto, rodape),
+    });
+
     rodape.remove();
     texto.replaceWith(edicao.caixa);
     edicao.focar();
-  };
-  const rodape = el('div', { className: 'rodape-nota' }, el('small', { textContent: quando }),
-    opcoes(editar, () => mandar(k, { apagar: n.id })));
+  }
 
-  // o card inteiro abre a aula, menos os botões e o campo de edição
-  return el('article', { className: 'cartao-nota', onclick: e => { if (!e.target.closest('button,.caixa-nota')) abrir(); } },
-    foto, el('button', { className: 'titulo-nota', textContent: nomeDe(k).replace(/\.[^.]+$/, ''), onclick: () => abrir() }),
-    recentes ? el('small', { textContent: titulo(curso) }) : '', texto, rodape);
+  function apagar() {
+    return mandar(chave, { apagar: nota.id });
+  }
+
+  const foto = criarFoto(curso, nota, temTempo, abrir);
+  const nome = el('button', {
+    className: 'titulo-nota',
+    textContent: nomeDe(chave).replace(/\.[^.]+$/, ''),
+    onclick: () => abrir(),
+  });
+
+  // na aba Por curso, o nome do curso já aparece no título do grupo
+  const nomeDoCurso = aba === 'Recentes' ? el('small', { textContent: titulo(curso) }) : '';
+
+  const texto = el('div', { className: 'texto', innerHTML: html });
+  if (temTempo) {
+    ligar(texto, abrir);
+  }
+
+  const rodape = el('div', { className: 'rodape-nota' },
+    el('small', { textContent: textoDaCriacao(nota) }),
+    opcoes(editar, apagar));
+
+  return el('article', { className: 'cartao-nota', onclick: abrirPeloCard },
+    foto,
+    nome,
+    nomeDoCurso,
+    texto,
+    rodape);
+}
+
+// ---------- grupos ----------
+
+function compararPorData(anotacaoA, anotacaoB) {
+  const dataA = anotacaoA.nota.criadaEm || '';
+  const dataB = anotacaoB.nota.criadaEm || '';
+  return dataB.localeCompare(dataA); // a mais nova vem antes
+}
+
+// Map de dia ou curso (depende da aba) → anotações
+function agrupar(itens) {
+  const recentes = aba === 'Recentes';
+  const emOrdem = recentes ? [...itens].sort(compararPorData) : itens;
+  const grupos = new Map();
+
+  for (const anotacao of emOrdem) {
+    const nome = recentes ? textoDoDia(anotacao.nota.criadaEm) : anotacao.curso;
+    const doGrupo = grupos.get(nome) || [];
+    grupos.set(nome, [...doGrupo, anotacao]);
+  }
+  return grupos;
+}
+
+// nome: o dia, na aba Recentes, ou a pasta do curso, na aba Por curso
+function criarGrupo(nome, itens, mandar) {
+  const recentes = aba === 'Recentes';
+  const cabecalho = el('h2', {},
+    recentes ? '' : capa(nome),
+    recentes ? nome : titulo(nome),
+    el('small', { textContent: itens.length }));
+
+  const cartoes = itens.map(anotacao => criarCartao(anotacao, mandar));
+  return el('section', { className: 'grupo-notas' },
+    cabecalho,
+    el('div', { className: 'grade' }, ...cartoes));
+}
+
+// ---------- tela ----------
+
+function criarAvisoVazio() {
+  return vazio({
+    simbolo: 'anotacao',
+    titulo: 'Nenhuma anotação ainda',
+    texto: 'Escreva um comentário abaixo de uma aula e ele aparece aqui.',
+    botao: 'Ir para a biblioteca',
+    acao: () => {
+      location.hash = '';
+    },
+  });
+}
+
+function textoDoResumo(itens) {
+  if (!itens.length) {
+    return 'O que você anotar nas aulas fica guardado aqui.';
+  }
+
+  const cursos = new Set(itens.map(anotacao => anotacao.curso));
+  const totalDeNotas = plural(itens.length, 'anotação', 'anotações');
+  const totalDeCursos = plural(cursos.size, 'curso', 'cursos');
+  return `${totalDeNotas} em ${totalDeCursos}.`;
+}
+
+// busca as notas e junta cada uma com o seu curso e a sua aula, na ordem da biblioteca
+async function buscarAnotacoes() {
+  const resposta = await fetch('/api/notas');
+  const notasPorAula = await resposta.json();
+  const itens = [];
+
+  for (const [curso, lista] of estado.cursos) {
+    for (const chave of lista) {
+      const notas = notasPorAula[chave] || [];
+      for (const nota of notas) {
+        itens.push({ curso, chave, nota });
+      }
+    }
+  }
+  return itens;
 }
 
 export async function anotacoes(app) {
-  let todas = null;
-  const area = el('div'), resumo = el('small', { textContent: 'Carregando…' });
+  let todas = null; // null = ainda carregando
+  const area = el('div');
+  const resumo = el('small', { textContent: 'Carregando…' });
 
-  const desenhar = () => {
-    if (!todas) return;
-    const cursos = new Set(todas.map(x => x.curso)).size;
-    resumo.textContent = todas.length
-      ? `${plural(todas.length, 'anotação', 'anotações')} em ${plural(cursos, 'curso', 'cursos')}.`
-      : 'O que você anotar nas aulas fica guardado aqui.';
-    if (!todas.length) return area.replaceChildren(vazio({ simbolo: 'anotacao', titulo: 'Nenhuma anotação ainda',
-      texto: 'Escreva um comentário abaixo de uma aula e ele aparece aqui.',
-      botao: 'Ir para a biblioteca', acao: () => location.hash = '' }));
-
-    const recentes = aba === 'Recentes', grupos = new Map();
-    const ordem = recentes ? [...todas].sort((a, b) => (b.n.criadaEm || '').localeCompare(a.n.criadaEm || '')) : todas;
-    for (const x of ordem) {
-      const nome = recentes ? dia(x.n.criadaEm) : x.curso;
-      grupos.set(nome, [...(grupos.get(nome) || []), x]);
+  function desenhar() {
+    if (!todas) {
+      return;
     }
-    area.replaceChildren(...[...grupos].map(([nome, notas]) => el('section', { className: 'grupo-notas' },
-      el('h2', {}, recentes ? '' : capa(nome), recentes ? nome : titulo(nome), el('small', { textContent: notas.length })),
-      el('div', { className: 'grade' }, ...notas.map(x => cartao(x, mandar))))));
-  };
-  const carregar = async () => {
-    const notas = await (await fetch('/api/notas')).json();
-    todas = [...estado.cursos].flatMap(([curso, lista]) => lista.flatMap(k => (notas[k] || []).map(n => ({ curso, k, n }))));
-    desenhar();
-  };
-  const mandar = async (chave, dados) => { await enviar('/api/notas', { chave, ...dados }); await carregar(); };
 
-  const { bloco, entrar } = criarFiltros(['Recentes', 'Por curso'], aba, area, nome => { aba = nome; desenhar(); });
+    resumo.textContent = textoDoResumo(todas);
+    if (!todas.length) {
+      area.replaceChildren(criarAvisoVazio());
+      return;
+    }
+
+    const grupos = [...agrupar(todas)];
+    const secoes = grupos.map(([nome, doGrupo]) => criarGrupo(nome, doGrupo, mandar));
+    area.replaceChildren(...secoes);
+  }
+
+  async function atualizar() {
+    todas = await buscarAnotacoes();
+    desenhar();
+  }
+
+  async function mandar(chave, dados) {
+    await enviar('/api/notas', { chave, ...dados });
+    await atualizar();
+  }
+
+  function trocarAba(nome) {
+    aba = nome;
+    desenhar();
+  }
+
+  const filtros = criarFiltros(['Recentes', 'Por curso'], aba, area, trocarAba);
+  const textos = el('div', {},
+    el('h1', { textContent: 'Anotações' }),
+    resumo);
+  const topo = el('div', { className: 'topo' },
+    textos,
+    filtros.bloco);
+
   app.replaceChildren(el('div', { className: 'inicio home com-abas' },
-    el('div', { className: 'topo' }, el('div', {}, el('h1', { textContent: 'Anotações' }), resumo), bloco), area));
-  entrar();
-  await carregar();
+    topo,
+    area));
+  filtros.entrar(); // só funciona com os botões já na tela
+  await atualizar();
 }
