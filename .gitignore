@@ -9,3 +9,7 @@ notas.backup.json
 capas/
 studia.db
 studia.db-*
+
+# arquivos do Claude Code: ficam só no computador
+.claude/
+CLAUDE.md
