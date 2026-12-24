@@ -34,3 +34,14 @@ export function vazio({ simbolo, titulo, texto, botao, acao, menor }) {
     el('p', { textContent: texto }),
     botao ? el('button', { textContent: botao, onclick: acao }) : '');
 }
+
+// aviso para quando o servidor não responde
+export function semResposta(tentarDeNovo) {
+  return vazio({
+    simbolo: 'atualizar',
+    titulo: 'Não consegui carregar',
+    texto: 'O servidor do Studia não respondeu. Veja se ele está ligado no terminal.',
+    botao: 'Tentar de novo',
+    acao: tentarDeNovo,
+  });
+}

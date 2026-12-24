@@ -4,7 +4,7 @@ import { icone } from './icones.js';
 import { ir } from './telas.js';
 import { capa, titulo, metaDe, duracoes, horas } from './meta.js';
 import { porcento, linha } from './cartao.js';
-import { vazio } from './vazio.js';
+import { vazio, semResposta } from './vazio.js';
 import { historico, hoje, textoDia } from './estudo.js';
 
 const DIA_EM_MS = 24 * 60 * 60 * 1000;
@@ -535,7 +535,16 @@ export async function progresso(app) {
     el('div', { className: 'topo' }, textos),
     corpo));
 
-  const dados = await historico();
+  let dados;
+  try {
+    dados = await historico();
+  } catch (erro) {
+    console.warn('Progresso não carregado', erro);
+    resumo.textContent = 'Sua evolução nos estudos aparece aqui.';
+    corpo.replaceChildren(semResposta(() => progresso(app)));
+    return;
+  }
+
   const licoes = [...estado.cursos.values()].flat();
   const feitas = feitos(licoes);
 

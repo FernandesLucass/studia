@@ -5,7 +5,7 @@ import { capa, titulo } from './meta.js';
 import { criarEditor, tempo } from './editor.js';
 import { conteudo, ligar, opcoes } from './nota.js';
 import { criarFiltros } from './filtros.js';
-import { vazio } from './vazio.js';
+import { vazio, semResposta } from './vazio.js';
 import { aoSair } from './saida.js';
 
 // fica fora da função para a aba continuar escolhida ao voltar para a tela
@@ -200,6 +200,9 @@ function textoDoResumo(itens) {
 // busca as notas e junta cada uma com o seu curso e a sua aula, na ordem da biblioteca
 async function buscarAnotacoes() {
   const resposta = await fetch('/api/notas');
+  if (!resposta.ok) {
+    throw new Error(resposta.status);
+  }
   const notasPorAula = await resposta.json();
   const itens = [];
 
@@ -236,7 +239,14 @@ export async function anotacoes(app) {
   }
 
   async function atualizar() {
-    todas = await buscarAnotacoes();
+    try {
+      todas = await buscarAnotacoes();
+    } catch (erro) {
+      console.warn('Anotações não carregadas', erro);
+      resumo.textContent = 'O que você anotar nas aulas fica guardado aqui.';
+      area.replaceChildren(semResposta(() => anotacoes(app)));
+      return;
+    }
     desenhar();
   }
 

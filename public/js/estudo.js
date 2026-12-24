@@ -74,7 +74,10 @@ function maiorSequencia(dias) {
 
 export async function historico() {
   const resposta = await fetch('/api/estudo');
-  const registros = resposta.ok ? await resposta.json() : [];
+  if (!resposta.ok) {
+    throw new Error(resposta.status);
+  }
+  const registros = await resposta.json();
 
   const porDia = new Map(registros.map(registro => [numero(registro.dia), registro]));
   const dias = registros
