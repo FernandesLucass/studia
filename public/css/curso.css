@@ -66,8 +66,10 @@
 
 /* ---------- formulário ---------- */
 
+/* a mesma proporção da janela "Ajustar imagem" */
 .form-curso .capa {
-  min-height: 120px;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
   border-radius: 14px;
 }
 
@@ -81,10 +83,6 @@
 
 .form-curso input {
   padding: 5px 10px;
-}
-
-.form-curso input[type='file'] {
-  max-width: 100%;
 }
 
 /* ---------- tópicos em blocos ---------- */
@@ -139,6 +137,46 @@
   height: 30px;
   padding: 0;
   border-radius: 50%;
+}
+
+.botoes-imagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- janela "Ajustar imagem" ---------- */
+
+.janela-imagem {
+  width: min(680px, 94vw);
+  max-width: none;
+}
+
+.ajuste-imagem {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none; /* no celular, arrastar move a imagem em vez de rolar a tela */
+}
+
+.ajuste-imagem:active {
+  cursor: grabbing;
+}
+
+.ajuste-tamanho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.ajuste-tamanho input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--ok);
+  cursor: pointer;
 }
 
 /* ---------- conteúdo e rodapé ---------- */

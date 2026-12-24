@@ -2,25 +2,22 @@
 import { el, estado, info, nomeDe, salvar, enviar, carregar } from '../base/util.js';
 import { capa, duracoes, horas, metaDe } from '../base/meta.js';
 import { seletorTopico } from './topicos.js';
+import { ajustarImagem } from './ajustar-imagem.js';
 import { acoesCurso } from './acoes-curso.js';
 import { vigiar, esquecerPendencias } from '../base/saida.js';
 
 const CORES = [200, 230, 265, 320, 355, 25, 150, 175]; // matizes, de 0 a 360
-const LARGURA_MAXIMA = 1280;
 
 // ---------- imagem da capa ----------
 
-// diminui a imagem, se for grande, e devolve o conteúdo dela em texto (data URL)
-async function reduzir(arquivo) {
-  const imagem = await createImageBitmap(arquivo);
-  const escala = Math.min(1, LARGURA_MAXIMA / imagem.width);
-  const tela = el('canvas', {
-    width: imagem.width * escala,
-    height: imagem.height * escala,
-  });
-
-  tela.getContext('2d').drawImage(imagem, 0, 0, tela.width, tela.height);
-  return tela.toDataURL('image/jpeg', 0.85);
+// a imagem que já está salva como capa, para poder ajustar de novo
+async function buscarCapaSalva(curso, meta) {
+  const endereco = `/api/capa?p=${encodeURIComponent(curso)}&v=${meta.capa}`;
+  const resposta = await fetch(endereco);
+  if (!resposta.ok) {
+    throw new Error(resposta.status);
+  }
+  return createImageBitmap(await resposta.blob());
 }
 
 // imagem: a que acabou de ser escolhida e ainda não foi salva, ou null
@@ -147,6 +144,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
   const lista = estado.cursos.get(curso);
   const original = retrato();
   let imagem = null; // capa nova, ainda não enviada
+  let escolhida = null; // a imagem original e o ajuste dela, para poder mudar de novo
 
   const previa = el('div');
   const botaoCancelar = el('button', { textContent: 'Cancelar', onclick: cancelar });
@@ -172,6 +170,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
 
   function desenhar() {
     previa.replaceChildren(criarPrevia(curso, meta, imagem));
+    botaoAjustar.hidden = !imagem && !meta.capa;
     conferir();
   }
 
@@ -195,14 +194,45 @@ export function personalizar(app, curso, novo, voltar, editando) {
     meta.cor = cor;
     meta.capa = 0;
     imagem = null;
+    escolhida = null;
     desenhar();
+  }
+
+  // só muda a capa quando a pessoa confirma na janela
+  function abrirAjuste(original, ajuste) {
+    ajustarImagem(original, ajuste, (capaPronta, novoAjuste) => {
+      imagem = capaPronta;
+      escolhida = { original, ajuste: novoAjuste };
+      desenhar();
+    });
   }
 
   async function mudarImagem() {
     const arquivo = campoImagem.files[0];
-    if (arquivo) {
-      imagem = await reduzir(arquivo);
-      desenhar();
+    campoImagem.value = ''; // para poder escolher o mesmo arquivo outra vez
+    if (!arquivo) {
+      return;
+    }
+
+    try {
+      abrirAjuste(await createImageBitmap(arquivo), null);
+    } catch (erro) {
+      console.warn('Imagem não aberta', erro);
+      alert('Não consegui abrir esta imagem. Tente um arquivo JPG ou PNG.');
+    }
+  }
+
+  async function ajustarDeNovo() {
+    if (escolhida) {
+      abrirAjuste(escolhida.original, escolhida.ajuste);
+      return;
+    }
+
+    try {
+      abrirAjuste(await buscarCapaSalva(curso, meta), null);
+    } catch (erro) {
+      console.warn('Capa não aberta', erro);
+      alert('Não consegui abrir a imagem da capa.');
     }
   }
 
@@ -236,8 +266,21 @@ export function personalizar(app, curso, novo, voltar, editando) {
   const campoImagem = el('input', {
     type: 'file',
     accept: 'image/*',
+    hidden: true,
     onchange: mudarImagem,
   });
+  const botaoEnviar = el('button', {
+    textContent: 'Escolher imagem…',
+    onclick: () => campoImagem.click(),
+  });
+  const botaoAjustar = el('button', {
+    textContent: 'Ajustar imagem',
+    onclick: ajustarDeNovo,
+  });
+  const botoesDaImagem = el('div', { className: 'botoes-imagem' },
+    botaoEnviar,
+    botaoAjustar,
+    campoImagem);
 
   const formulario = el('div', { className: 'bloco form-curso' },
     previa,
@@ -245,7 +288,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
     criarCampo('Professor', meta.professor, mudarProfessor),
     seletorTopico(estado.topicos, meta.topico || '', mudarTopico),
     el('div', { className: 'grupo' }, 'Cor da capa', criarCores(mudarCor)),
-    el('label', {}, 'Ou envie uma imagem', campoImagem));
+    el('div', { className: 'grupo' }, 'Ou use uma imagem', botoesDaImagem));
 
   const colunas = el('div', { className: 'colunas' },
     formulario,
