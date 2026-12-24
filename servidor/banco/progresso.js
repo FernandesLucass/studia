@@ -1,5 +1,4 @@
 // Progresso das aulas, favoritos e personalização dos cursos.
-const path = require('path');
 const { buscarTodos, executar } = require('./conexao');
 const { curso, localizar } = require('./cursos');
 const { guardarTopico } = require('./topicos');
@@ -110,7 +109,7 @@ function progresso() {
 
     const aulas = buscarTodos('SELECT * FROM aulas WHERE curso_id = ?', linhaCurso.id);
     for (const linhaAula of aulas) {
-      const caminhoCompleto = path.join(linhaCurso.caminho, linhaAula.caminho);
+      const caminhoCompleto = linhaCurso.caminho + '/' + linhaAula.caminho;
       tudo[caminhoCompleto] = aulaParaTela(linhaAula);
     }
   }

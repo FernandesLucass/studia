@@ -228,8 +228,19 @@ export function inicio(app) {
 
 // ---------- adicionar curso ----------
 
+// "/" no Linux e no Mac, "C:/" no Windows
+function ehDiscoInteiro(pasta) {
+  return /^([a-z]:)?\/$/i.test(pasta);
+}
+
 async function importar(app, pasta) {
   const telaDeOrigem = app.firstChild;
+
+  if (ehDiscoInteiro(pasta)) {
+    alert('Este é o disco inteiro. Escolha uma pasta que esteja dentro dele.');
+    inicio(app);
+    return;
+  }
 
   if (estado.cursos.has(pasta)) {
     inicio(app);

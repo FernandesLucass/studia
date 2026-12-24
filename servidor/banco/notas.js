@@ -1,5 +1,4 @@
 // Notas das aulas.
-const path = require('path');
 const crypto = require('crypto');
 const { buscarTodos, executar } = require('./conexao');
 const { localizar } = require('./cursos');
@@ -40,7 +39,7 @@ function todas() {
   const notasPorAula = {};
 
   for (const linha of linhas) {
-    const aula = path.join(linha.raiz, linha.caminho);
+    const aula = linha.raiz + '/' + linha.caminho;
     if (!notasPorAula[aula]) {
       notasPorAula[aula] = [];
     }

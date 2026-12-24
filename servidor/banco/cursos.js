@@ -1,5 +1,4 @@
 // Cursos: cada um é uma pasta do computador.
-const path = require('path');
 const { buscarUm, buscarTodos, executar } = require('./conexao');
 
 // caminhos dos cursos que aparecem na biblioteca
@@ -35,13 +34,12 @@ function localizar(caminhoCompleto) {
     FROM cursos
     ORDER BY ativo DESC, length(caminho) DESC`);
 
-  const dono = todos.find(item => caminhoCompleto.startsWith(item.caminho + path.sep));
+  const dono = todos.find(item => caminhoCompleto.startsWith(item.caminho + '/'));
   if (!dono) {
     return null;
   }
 
-  // no banco a barra é sempre "/", mesmo no Windows
-  const relativo = path.relative(dono.caminho, caminhoCompleto).split(path.sep).join('/');
+  const relativo = caminhoCompleto.slice(dono.caminho.length + 1);
   return { cursoId: dono.id, caminho: relativo };
 }
 

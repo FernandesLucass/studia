@@ -8,6 +8,7 @@ const { escanear, subpastas, enviar } = require('./arquivos');
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
 const { escolherPasta } = require('./seletor');
+const { comBarras } = require('./caminhos');
 
 const PUBLICO = path.join(__dirname, '..', 'public');
 const FRASE_PARA_APAGAR = 'apagar tudo';
@@ -54,8 +55,8 @@ function buscarBiblioteca(req, res) {
 function listarPastas(req, res, url) {
   const atual = path.resolve(url.searchParams.get('p') || os.homedir());
   responderJson(res, {
-    atual,
-    acima: path.dirname(atual),
+    atual: comBarras(atual),
+    acima: comBarras(path.dirname(atual)),
     pastas: subpastas(atual),
   });
 }
@@ -71,7 +72,7 @@ async function adicionarOuRemoverCurso(req, res) {
   if (remover) {
     banco.remover(pasta);
   } else if (fs.statSync(pasta).isDirectory()) {
-    banco.adicionar(path.resolve(pasta));
+    banco.adicionar(comBarras(path.resolve(pasta)));
   }
   responderJson(res, {});
 }

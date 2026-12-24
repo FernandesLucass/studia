@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream');
+const { comBarras } = require('./caminhos');
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
@@ -41,7 +42,7 @@ function listar(pasta) {
 // caminhos de todos os arquivos de mídia da pasta e das subpastas
 function escanear(pasta) {
   return listar(pasta).flatMap(item => {
-    const caminho = path.join(pasta, item.name);
+    const caminho = comBarras(path.join(pasta, item.name));
 
     if (item.isDirectory()) {
       return escanear(caminho);

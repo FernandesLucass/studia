@@ -1,5 +1,6 @@
 // Abre a janela de "escolher pasta" do sistema operacional.
 const { execFile } = require('child_process');
+const { comBarras } = require('./caminhos');
 
 const SCRIPT_WINDOWS = [
   '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
@@ -41,7 +42,7 @@ function escolherPasta() {
         return;
       }
 
-      const pasta = saida.replace(/\r?\n$/, '');
+      const pasta = comBarras(saida.replace(/\r?\n$/, ''));
       resolver({ pasta: pasta || null });
     });
   });
