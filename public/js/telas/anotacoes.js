@@ -1,12 +1,12 @@
 // Tela de anotações: cards separados por data ou por curso.
-import { el, estado, nomeDe, tipo, enviar, diasAtras } from './util.js';
-import { ir } from './telas.js';
-import { capa, titulo } from './meta.js';
-import { criarEditor, tempo } from './editor.js';
-import { conteudo, ligar, opcoes } from './nota.js';
-import { criarFiltros } from './filtros.js';
-import { vazio, semResposta } from './vazio.js';
-import { aoSair } from './saida.js';
+import { el, estado, nomeDe, tipo, enviar, diasAtras } from '../base/util.js';
+import { ir } from '../base/navegacao.js';
+import { capa, titulo } from '../base/meta.js';
+import { criarEditor, tempo } from '../componentes/editor.js';
+import { conteudo, ligar, opcoes } from '../componentes/nota.js';
+import { criarFiltros } from '../componentes/filtros.js';
+import { vazio, semResposta } from '../componentes/vazio.js';
+import { aoSair } from '../base/saida.js';
 
 // fica fora da função para a aba continuar escolhida ao voltar para a tela
 let aba = 'Recentes';

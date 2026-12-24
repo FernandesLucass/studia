@@ -1,9 +1,9 @@
 // Botões "Reiniciar" e "Remover" da tela de edição.
-import { el, enviar, carregar } from './util.js';
-import { icone } from './icones.js';
-import { confirmar } from './dialogo.js';
-import { titulo } from './meta.js';
-import { esquecerPendencias } from './saida.js';
+import { el, enviar, carregar } from '../base/util.js';
+import { icone } from '../componentes/icones.js';
+import { confirmar } from '../componentes/dialogo.js';
+import { titulo } from '../base/meta.js';
+import { esquecerPendencias } from '../base/saida.js';
 
 const AVISO_REINICIAR = 'Apaga o que foi assistido: aulas concluídas e onde você parou. '
   + 'O curso volta para "Não iniciado". Anotações e favoritos continuam.';

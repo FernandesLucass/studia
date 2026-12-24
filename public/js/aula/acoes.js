@@ -1,6 +1,6 @@
 // Botões ao lado do nome: favoritar, marcar como visto e próxima lição.
-import { el, estado, info } from './util.js';
-import { icone, pular } from './icones.js';
+import { el, estado, info } from '../base/util.js';
+import { icone, pular } from '../componentes/icones.js';
 
 // abre uma aula como se o usuário clicasse nela na lista lateral
 export function irPara(chave) {

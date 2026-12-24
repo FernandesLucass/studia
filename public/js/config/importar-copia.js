@@ -1,6 +1,6 @@
 // Botão que restaura uma cópia de segurança.
-import { el } from './util.js';
-import { confirmar } from './dialogo.js';
+import { el } from '../base/util.js';
+import { confirmar } from '../componentes/dialogo.js';
 
 async function importar(arquivo) {
   try {

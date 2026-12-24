@@ -1,5 +1,5 @@
 // Barra que se arrasta para alargar a lista lateral.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 
 const MINIMO = 360;
 

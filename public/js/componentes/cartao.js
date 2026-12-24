@@ -1,7 +1,7 @@
 // Card de curso, usado na tela inicial e nos favoritos.
-import { el, feitos } from './util.js';
-import { ir } from './telas.js';
-import { capa } from './meta.js';
+import { el, feitos } from '../base/util.js';
+import { ir } from '../base/navegacao.js';
+import { capa } from '../base/meta.js';
 
 // porcentagem de arquivos vistos, de 0 a 100
 export function porcento(lista) {

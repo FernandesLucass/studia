@@ -1,6 +1,6 @@
 // Campo de texto formatado, usado para criar e editar comentários.
-import { el } from './util.js';
-import { vigiar } from './saida.js';
+import { el } from '../base/util.js';
+import { vigiar } from '../base/saida.js';
 
 // ---------- tempo do vídeo ----------
 

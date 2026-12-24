@@ -1,6 +1,6 @@
 // Botões de filtro com o destaque que desliza e o conteúdo que entra de lado.
-import { el } from './util.js';
-import { aoSair } from './saida.js';
+import { el } from '../base/util.js';
+import { aoSair } from '../base/saida.js';
 
 // opcoes: nomes dos filtros · aoTrocar(nome): desenha o conteúdo novo dentro de "area"
 export function criarFiltros(opcoes, atual, area, aoTrocar) {

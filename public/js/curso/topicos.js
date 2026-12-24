@@ -1,5 +1,5 @@
 // Lista suspensa de tópicos, com opção de criar um novo.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 
 function nomeDoTopico(topico) {
   return topico || 'Sem tópico';

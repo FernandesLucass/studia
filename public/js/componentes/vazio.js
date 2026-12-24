@@ -1,5 +1,5 @@
 // Tela padrão para quando não há nada para mostrar.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 import { icone } from './icones.js';
 
 // folha de papel com quatro linhas escritas

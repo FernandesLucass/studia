@@ -1,10 +1,10 @@
 // Mostra a aula escolhida: vídeo, PDF ou imagem.
-import { el, estado, info, tipo, salvar } from './util.js';
+import { el, estado, info, tipo, salvar } from '../base/util.js';
 import { cabecalho } from './cabecalho.js';
 import { comentarios } from './comentarios.js';
 import { acoes } from './acoes.js';
-import { somarEstudo } from './estudo.js';
-import { ajuste, ajustar } from './ajustes.js';
+import { somarEstudo } from '../base/estudo.js';
+import { ajuste, ajustar } from '../base/ajustes.js';
 import { contagem } from './proxima.js';
 
 const INTERVALO_PARA_SALVAR = 5000; // em milissegundos

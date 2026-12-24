@@ -1,11 +1,11 @@
 // Tela de progresso: nível, sequência, atividade, cursos e tópicos.
-import { el, estado, feitos, iniciada } from './util.js';
-import { icone } from './icones.js';
-import { ir } from './telas.js';
-import { capa, titulo, metaDe, duracoes, horas } from './meta.js';
-import { porcento, linha } from './cartao.js';
-import { vazio, semResposta } from './vazio.js';
-import { historico, hoje, textoDia } from './estudo.js';
+import { el, estado, feitos, iniciada } from '../base/util.js';
+import { icone } from '../componentes/icones.js';
+import { ir } from '../base/navegacao.js';
+import { capa, titulo, metaDe, duracoes, horas } from '../base/meta.js';
+import { porcento, linha } from '../componentes/cartao.js';
+import { vazio, semResposta } from '../componentes/vazio.js';
+import { historico, hoje, textoDia } from '../base/estudo.js';
 
 const DIA_EM_MS = 24 * 60 * 60 * 1000;
 

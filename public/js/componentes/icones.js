@@ -1,5 +1,5 @@
 // Ícones do app: cada nome tem o desenho (SVG) correspondente.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 
 const DESENHOS = {
   // menu e telas

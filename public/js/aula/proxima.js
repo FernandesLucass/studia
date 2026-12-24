@@ -1,8 +1,8 @@
 // Contagem que aparece no fim do vídeo e abre a próxima lição.
-import { el, estado, nomeDe } from './util.js';
-import { ajuste } from './ajustes.js';
+import { el, estado, nomeDe } from '../base/util.js';
+import { ajuste } from '../base/ajustes.js';
 import { irPara } from './acoes.js';
-import { aoSair, temPendencia } from './saida.js';
+import { aoSair, temPendencia } from '../base/saida.js';
 
 // devolve a função que cancela a contagem
 export function contagem(quadro, proximo) {

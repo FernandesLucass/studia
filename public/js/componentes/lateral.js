@@ -1,8 +1,8 @@
 // Barra de navegação da esquerda.
-import { el, estado, nomeDe, feitos, iniciada } from './util.js';
+import { el, estado, nomeDe, feitos, iniciada } from '../base/util.js';
 import { icone } from './icones.js';
-import { ir } from './telas.js';
-import { historico } from './estudo.js';
+import { ir } from '../base/navegacao.js';
+import { historico } from '../base/estudo.js';
 
 const MAXIMO_DE_RECENTES = 3;
 const DURACAO_DA_ANIMACAO = 1500; // em milissegundos

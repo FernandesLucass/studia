@@ -1,5 +1,5 @@
 // Janela que só apaga tudo depois de digitar a frase.
-import { el, enviar } from './util.js';
+import { el, enviar } from '../base/util.js';
 
 const FRASE = 'apagar tudo';
 

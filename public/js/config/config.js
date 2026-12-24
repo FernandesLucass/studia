@@ -1,8 +1,8 @@
 // Tela de configurações.
-import { el, estado, enviar } from './util.js';
-import { icone } from './icones.js';
-import { ajuste, ajustar } from './ajustes.js';
-import { temaEscolhido, escolherTema } from './tema.js';
+import { el, estado, enviar } from '../base/util.js';
+import { icone } from '../componentes/icones.js';
+import { ajuste, ajustar } from '../base/ajustes.js';
+import { temaEscolhido, escolherTema } from '../base/tema.js';
 import { apagarTudo } from './apagar-tudo.js';
 import { botaoImportar } from './importar-copia.js';
 

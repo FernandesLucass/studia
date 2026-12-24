@@ -1,7 +1,7 @@
 // Menu de ordenação da biblioteca.
-import { el, estado, feitos, iniciada } from './util.js';
-import { titulo } from './meta.js';
-import { icone } from './icones.js';
+import { el, estado, feitos, iniciada } from '../base/util.js';
+import { titulo } from '../base/meta.js';
+import { icone } from '../componentes/icones.js';
 
 // ---------- formas de ordenar ----------
 

@@ -1,5 +1,5 @@
 // Partes de uma anotação usadas na aula e na tela de anotações.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 import { icone } from './icones.js';
 import { limpar, tempo, segundos, MOMENTO } from './editor.js';
 

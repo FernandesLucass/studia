@@ -5,6 +5,12 @@ Não usa React, TypeScript nem etapa de build.
 
 - `server.js` e `servidor/`: servidor HTTP e banco, em CommonJS (`require`).
 - `public/`: telas, em ES modules (`import` com a extensão `.js`).
+- `public/js/`, separado por função do app:
+  - `app.js`: começa tudo e escolhe a tela.
+  - `base/`: dados e funções usadas por todas as telas.
+  - `componentes/`: peças visuais usadas em mais de um lugar.
+  - `aula/`, `curso/` e `config/`: partes do app que têm vários arquivos.
+  - `telas/`: as outras telas.
 
 ## Estilo do código
 

@@ -1,8 +1,8 @@
 // Lista de comentários em blocos, com editar e apagar.
-import { el, tipo, enviar } from './util.js';
-import { criarEditor } from './editor.js';
-import { conteudo, ligar, opcoes } from './nota.js';
-import { aoSair } from './saida.js';
+import { el, tipo, enviar } from '../base/util.js';
+import { criarEditor } from '../componentes/editor.js';
+import { conteudo, ligar, opcoes } from '../componentes/nota.js';
+import { aoSair } from '../base/saida.js';
 
 export async function comentarios(palco, chave, midia) {
   const temTempo = tipo(chave)[1] === 'video';

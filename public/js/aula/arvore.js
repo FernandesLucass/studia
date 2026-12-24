@@ -1,7 +1,7 @@
 // Menu lateral: pastas e aulas, iguais às do disco.
-import { el, estado, nomeDe, feitos, tipo, info, salvar } from './util.js';
-import { icone, pular } from './icones.js';
-import { aoSair } from './saida.js';
+import { el, estado, nomeDe, feitos, tipo, info, salvar } from '../base/util.js';
+import { icone, pular } from '../componentes/icones.js';
+import { aoSair } from '../base/saida.js';
 
 // 4500 segundos viram "1h 15m"
 function formatarTempo(segundos) {

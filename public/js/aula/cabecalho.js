@@ -1,5 +1,5 @@
 // Informações abaixo do vídeo/documento: pasta, nome e próximo conteúdo.
-import { el, estado, nomeDe } from './util.js';
+import { el, estado, nomeDe } from '../base/util.js';
 
 function semExtensao(caminho) {
   return nomeDe(caminho).replace(/\.[^.]+$/, '');

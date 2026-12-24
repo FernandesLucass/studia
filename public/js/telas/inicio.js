@@ -1,14 +1,14 @@
 // Tela inicial: continuar, biblioteca e importação.
-import { el, estado, nomeDe, feitos, enviar, carregar, iniciada } from './util.js';
-import { icone } from './icones.js';
-import { ir } from './telas.js';
-import { capa, titulo, metaDe, duracoes, horas } from './meta.js';
-import { personalizar, desfazerImportacao } from './personalizar.js';
-import { confirmar } from './dialogo.js';
+import { el, estado, nomeDe, feitos, enviar, carregar, iniciada } from '../base/util.js';
+import { icone } from '../componentes/icones.js';
+import { ir } from '../base/navegacao.js';
+import { capa, titulo, metaDe, duracoes, horas } from '../base/meta.js';
+import { personalizar, desfazerImportacao } from '../curso/personalizar.js';
+import { confirmar } from '../componentes/dialogo.js';
 import { ordenar, menuOrdem } from './ordenar.js';
-import { cartao, porcento, linha } from './cartao.js';
-import { criarFiltros } from './filtros.js';
-import { vazio } from './vazio.js';
+import { cartao, porcento, linha } from '../componentes/cartao.js';
+import { criarFiltros } from '../componentes/filtros.js';
+import { vazio } from '../componentes/vazio.js';
 
 const FILTROS = ['Todos', 'Em andamento', 'Não iniciado', 'Concluído'];
 

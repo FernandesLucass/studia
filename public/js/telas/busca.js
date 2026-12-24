@@ -1,22 +1,9 @@
 // Tela de busca.
-import { el, estado, nomeDe } from './util.js';
-import { vazio } from './vazio.js';
+import { el, estado, nomeDe } from '../base/util.js';
+import { ir } from '../base/navegacao.js';
+import { vazio } from '../componentes/vazio.js';
 
 const MAXIMO_DE_RESULTADOS = 100;
-
-// abre o curso na aula indicada; momento (em segundos) é opcional
-export function ir(curso, chave, momento = null) {
-  estado.abrir = chave;
-  estado.momento = momento;
-
-  const destino = '#' + encodeURIComponent(curso);
-  if (location.hash === destino) {
-    // o endereço não muda, então avisa à mão para abrir a aula
-    dispatchEvent(new HashChangeEvent('hashchange'));
-  } else {
-    location.hash = destino;
-  }
-}
 
 // sem acentos e em minúsculas, para "Programação" ser achada com "programacao"
 function simplificar(texto) {

@@ -1,11 +1,11 @@
 // Tela de favoritos: cursos em cards e lições agrupadas por curso.
-import { el, estado, info, nomeDe, salvar, iniciada, diasAtras } from './util.js';
-import { icone, pular } from './icones.js';
-import { ir } from './telas.js';
-import { capa, titulo, duracoes, horas } from './meta.js';
-import { cartao } from './cartao.js';
-import { criarFiltros } from './filtros.js';
-import { vazio } from './vazio.js';
+import { el, estado, info, nomeDe, salvar, iniciada, diasAtras } from '../base/util.js';
+import { icone, pular } from '../componentes/icones.js';
+import { ir } from '../base/navegacao.js';
+import { capa, titulo, duracoes, horas } from '../base/meta.js';
+import { cartao } from '../componentes/cartao.js';
+import { criarFiltros } from '../componentes/filtros.js';
+import { vazio } from '../componentes/vazio.js';
 
 // fica fora da função para a aba continuar escolhida ao voltar para a tela
 let aba = 'Cursos';

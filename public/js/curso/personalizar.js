@@ -1,9 +1,9 @@
 // Tela de importar e editar curso.
-import { el, estado, info, nomeDe, salvar, enviar, carregar } from './util.js';
-import { capa, duracoes, horas, metaDe } from './meta.js';
+import { el, estado, info, nomeDe, salvar, enviar, carregar } from '../base/util.js';
+import { capa, duracoes, horas, metaDe } from '../base/meta.js';
 import { seletorTopico } from './topicos.js';
 import { acoesCurso } from './acoes-curso.js';
-import { vigiar, esquecerPendencias } from './saida.js';
+import { vigiar, esquecerPendencias } from '../base/saida.js';
 
 const TOPICOS = ['Programação', 'Design', 'Negócios', 'Idiomas', 'Projetos & Prática'];
 const CORES = [200, 230, 265, 320, 355, 25, 150, 175]; // matizes, de 0 a 360

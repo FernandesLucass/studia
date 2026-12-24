@@ -1,5 +1,5 @@
 // Janela de confirmação usada no app todo.
-import { el } from './util.js';
+import { el } from '../base/util.js';
 
 // rotulo: texto do botão que confirma · acao: o que fazer ao confirmar · classe: estilo do botão
 // rotuloCancelar: texto do botão que só fecha a janela

@@ -1,5 +1,5 @@
 // Pergunta antes de sair quando há algo que ainda não foi salvo.
-import { confirmar } from './dialogo.js';
+import { confirmar } from '../componentes/dialogo.js';
 
 // elemento da tela → pendência dele (o WeakMap esquece sozinho os elementos que saíram da tela)
 const pendencias = new WeakMap();
