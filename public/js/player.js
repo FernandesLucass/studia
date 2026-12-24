@@ -7,90 +7,227 @@ import { somarEstudo } from './estudo.js';
 import { ajuste, ajustar } from './ajustes.js';
 import { contagem } from './proxima.js';
 
-// aplica o "pular" escolhido às setas do teclado e ao clique duplo do player
-async function definirPulo(pele) {
-  await customElements.whenDefined('video-neutral-skin');
-  await pele.updateComplete;
-  for (const e of (pele.shadowRoot || pele).querySelectorAll('[action=seekStep]')) {
-    const volta = e.getAttribute('region') === 'left' || /^(ArrowLeft|j)$/.test(e.getAttribute('keys'));
-    e.setAttribute('value', volta ? -ajuste('pulo') : ajuste('pulo'));
-  }
-}
+const INTERVALO_PARA_SALVAR = 5000; // em milissegundos
+
+// ---------- soltar o vídeo ----------
 
 // Um vídeo fora da tela continua ocupando uma das 6 conexões que o navegador permite,
 // e aí capas e outras aulas ficam na fila. Por isso ele é solto ao sair da aula.
 let aberto = null;
+
 export function soltarVideo() {
-  if (!aberto) return;
-  const { m, guardar, cancelar } = aberto;
+  if (!aberto) {
+    return;
+  }
+
+  const { video, guardar, cancelarContagem } = aberto;
   aberto = null;
-  cancelar();
-  m.ontimeupdate = m.onpause = m.onended = m.onratechange = m.onerror = m.onloadedmetadata = m.onplay = m.onvolumechange = null;
-  m.pause();
-  m.removeAttribute('src');
-  m.load();
+  cancelarContagem();
+
+  // sem os eventos, esvaziar o vídeo não altera o progresso nem mostra erro
+  video.ontimeupdate = null;
+  video.onpause = null;
+  video.onended = null;
+  video.onratechange = null;
+  video.onerror = null;
+  video.onloadedmetadata = null;
+  video.onplay = null;
+  video.onvolumechange = null;
+
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
   guardar(); // guarda onde parou
 }
 
-export function player(palco, k, marcarMenu) {
+// ---------- partes do vídeo ----------
+
+// aplica o "pular" escolhido às setas do teclado e ao clique duplo do player
+async function definirPulo(pele) {
+  await customElements.whenDefined('video-neutral-skin');
+  await pele.updateComplete;
+
+  const raiz = pele.shadowRoot || pele;
+  for (const controle of raiz.querySelectorAll('[action=seekStep]')) {
+    const ladoEsquerdo = controle.getAttribute('region') === 'left';
+    const teclaDeVoltar = /^(ArrowLeft|j)$/.test(controle.getAttribute('keys'));
+    const volta = ladoEsquerdo || teclaDeVoltar;
+
+    controle.setAttribute('value', volta ? -ajuste('pulo') : ajuste('pulo'));
+  }
+}
+
+// tempo realmente assistido: só conta com o vídeo tocando
+function criarCronometro(video) {
+  let segundos = 0;
+  let ultimaContagem = null;
+
+  function contar() {
+    const agora = Date.now();
+    if (ultimaContagem && !video.paused) {
+      segundos += Math.min(agora - ultimaContagem, 2000) / 1000;
+    }
+    ultimaContagem = video.paused ? null : agora;
+  }
+
+  function pausar() {
+    ultimaContagem = null;
+  }
+
+  function enviarTempo(chave) {
+    if (segundos >= 1) {
+      somarEstudo(chave, segundos);
+      segundos = 0;
+    }
+  }
+
+  return { contar, pausar, enviarTempo };
+}
+
+// posição, velocidade e volume; só dá para definir depois que o vídeo informa a duração
+function iniciarVideo(video, aula, momento, tocar) {
+  aula.dur = video.duration;
+
+  // != também descarta undefined
+  if (momento != null) {
+    video.currentTime = Math.min(momento, video.duration);
+  } else if (ajuste('retomar') && aula.pos < video.duration - 5) {
+    video.currentTime = aula.pos;
+  }
+
+  video.playbackRate = ajuste('vel');
+  video.volume = ajuste('volume');
+
+  video.onratechange = () => ajustar('vel', video.playbackRate);
+  video.onvolumechange = () => {
+    if (!video.muted) {
+      ajustar('volume', video.volume);
+    }
+  };
+
+  if (tocar) {
+    video.play()
+      .catch(erro => console.warn('O navegador não deixou começar sozinho', erro));
+  }
+}
+
+function proximaAula(chave) {
+  const lista = [...estado.cursos.values()].find(aulas => aulas.includes(chave));
+  return lista[lista.indexOf(chave) + 1];
+}
+
+// liga os eventos do vídeo: salvar o progresso, contar o estudo e chamar a próxima lição
+function ligarVideo({ video, chave, aula, momento, tocar, quadro, rodape, mudou, marcarMenu }) {
+  const cronometro = criarCronometro(video);
+  let ultimoSalvamento = Date.now();
+  let pararContagem = null; // contagem para a próxima lição
+
+  function guardar() {
+    salvar(chave);
+    cronometro.enviarTempo(chave);
+  }
+
+  function cancelarContagem() {
+    if (pararContagem) {
+      pararContagem();
+    }
+    pararContagem = null;
+  }
+
+  aberto = { video, guardar, cancelarContagem };
+
+  video.playsInline = true;
+  video.disableRemotePlayback = true;
+
+  video.onloadedmetadata = () => iniciarVideo(video, aula, momento, tocar);
+
+  video.ontimeupdate = () => {
+    cronometro.contar();
+    aula.pos = video.currentTime;
+    marcarMenu();
+
+    if (Date.now() - ultimoSalvamento > INTERVALO_PARA_SALVAR) {
+      ultimoSalvamento = Date.now();
+      guardar();
+    }
+  };
+
+  video.onpause = () => {
+    cronometro.pausar();
+    guardar();
+  };
+
+  video.onplay = cancelarContagem; // assistir de novo cancela a contagem
+
+  video.onended = () => {
+    aula.visto = true;
+    mudou();
+
+    const proxima = proximaAula(chave);
+    if (ajuste('auto') && proxima) {
+      pararContagem = contagem(quadro, proxima);
+    }
+  };
+
+  video.onerror = () => {
+    rodape.after(el('p', { textContent: 'O navegador não abriu este formato.' }));
+  };
+}
+
+// ---------- tela da aula ----------
+
+export function player(palco, chave, marcarMenu) {
   soltarVideo();
-  const d = info(k), ehVideo = tipo(k)[1] === 'video';
-  const m = el(tipo(k)[1], { src: '/arquivo?p=' + encodeURIComponent(k) });
+
+  const aula = info(chave);
+  const tag = tipo(chave)[1];
+  const ehVideo = tag === 'video';
+  const midia = el(tag, { src: '/arquivo?p=' + encodeURIComponent(chave) });
+
   const momento = estado.momento; // veio de uma anotação com tempo marcado
   estado.momento = null;
   const tocar = estado.tocar; // veio da lição anterior, que terminou
   estado.tocar = false;
-  const mudou = () => { salvar(k); botoes.atualizar(); marcarMenu(); };
-  const botoes = acoes(k, mudou);
 
-  const pele = ehVideo && el('video-neutral-skin', {}, m);
-  const caixa = ehVideo ? el('media-i18n', {}, el('video-player', {}, pele)) : m;
-  if (ehVideo) caixa.setAttribute('lang', 'pt-BR');
-  const rodape = el('div', { className: 'rodape-aula' }, cabecalho(k, m), botoes.bloco);
+  function mudou() {
+    salvar(chave);
+    botoes.atualizar();
+    marcarMenu();
+  }
+
+  const botoes = acoes(chave, mudou);
+
+  let pele = null; // os controles em volta do vídeo
+  let caixa = midia;
+  if (ehVideo) {
+    pele = el('video-neutral-skin', {}, midia);
+    caixa = el('media-i18n', {}, el('video-player', {}, pele));
+    caixa.setAttribute('lang', 'pt-BR');
+  }
+
+  const rodape = el('div', { className: 'rodape-aula' },
+    cabecalho(chave, midia),
+    botoes.bloco);
   const quadro = el('div', { className: 'quadro' }, caixa);
   palco.replaceChildren(quadro, rodape);
 
-  d.em = Date.now(); mudou();
+  aula.em = Date.now();
+  mudou();
   estado.aoMudar = botoes.atualizar;
-  comentarios(palco, k, m);
-  if (!ehVideo) return;
+  comentarios(palco, chave, midia);
 
-  // tempo realmente assistido: só conta com o vídeo tocando
-  let estudado = 0, antes = null;
-  const contar = () => {
-    const agora = Date.now();
-    if (antes && !m.paused) estudado += Math.min(agora - antes, 2000) / 1000;
-    antes = m.paused ? null : agora;
-  };
-  const guardar = () => {
-    salvar(k);
-    if (estudado >= 1) { somarEstudo(k, estudado); estudado = 0; }
-  };
-  let parar = null; // contagem para a próxima lição
-  const cancelar = () => { parar?.(); parar = null; };
-  aberto = { m, guardar, cancelar };
-  definirPulo(pele);
-
-  m.playsInline = true;
-  m.disableRemotePlayback = true;
-  m.onloadedmetadata = () => {
-    d.dur = m.duration;
-    if (momento != null) m.currentTime = Math.min(momento, m.duration);
-    else if (ajuste('retomar') && d.pos < m.duration - 5) m.currentTime = d.pos;
-    m.playbackRate = ajuste('vel');
-    m.volume = ajuste('volume');
-    m.onratechange = () => ajustar('vel', m.playbackRate);
-    m.onvolumechange = () => { if (!m.muted) ajustar('volume', m.volume); };
-    if (tocar) m.play().catch(e => console.warn('O navegador não deixou começar sozinho', e));
-  };
-  let ultimo = Date.now();
-  m.ontimeupdate = () => { contar(); d.pos = m.currentTime; marcarMenu(); if (Date.now() - ultimo > 5000) { ultimo = Date.now(); guardar(); } };
-  m.onpause = () => { antes = null; guardar(); };
-  m.onplay = cancelar; // assistir de novo cancela a contagem
-  m.onended = () => {
-    d.visto = true; mudou();
-    const lista = [...estado.cursos.values()].find(l => l.includes(k)), proximo = lista[lista.indexOf(k) + 1];
-    if (ajuste('auto') && proximo) parar = contagem(quadro, proximo);
-  };
-  m.onerror = () => rodape.after(el('p', { textContent: 'O navegador não abriu este formato.' }));
+  if (ehVideo) {
+    definirPulo(pele);
+    ligarVideo({
+      video: midia,
+      chave,
+      aula,
+      momento,
+      tocar,
+      quadro,
+      rodape,
+      mudou,
+      marcarMenu,
+    });
+  }
 }

@@ -3,33 +3,64 @@ import { el, tipo, enviar } from './util.js';
 import { criarEditor } from './editor.js';
 import { conteudo, ligar, opcoes } from './nota.js';
 
-export async function comentarios(palco, k, m) {
-  const temTempo = tipo(k)[1] === 'video';
+export async function comentarios(palco, chave, midia) {
+  const temTempo = tipo(chave)[1] === 'video';
   const lista = el('div', { className: 'notas' });
-  const carregar = async () => {
-    const notas = await (await fetch('/api/notas?p=' + encodeURIComponent(k))).json();
-    lista.replaceChildren(...notas.map(bloco));
-  };
-  const mandar = async dados => { await enviar('/api/notas', { chave: k, ...dados }); await carregar(); };
 
-  function bloco(n) {
-    const html = conteudo(n, temTempo);
-    const texto = el('div', { className: 'texto', innerHTML: html });
-    if (temTempo) ligar(texto, s => m.currentTime = s);
-
-    const editar = () => {
-      const edicao = criarEditor({ m, temTempo, inicial: html,
-        aoSalvar: nota => mandar({ nota: { ...nota, id: n.id } }),
-        aoCancelar: () => item.replaceWith(bloco(n)) });
-      item.replaceChildren(edicao.caixa);
-      item.className = 'editando';
-      edicao.focar();
-    };
-    const item = el('div', { className: 'nota' }, texto, opcoes(editar, () => mandar({ apagar: n.id })));
-    return item;
+  async function carregarNotas() {
+    const resposta = await fetch('/api/notas?p=' + encodeURIComponent(chave));
+    const notas = await resposta.json();
+    lista.replaceChildren(...notas.map(criarBloco));
   }
 
-  const novo = criarEditor({ m, temTempo, aoSalvar: nota => mandar({ nota }) });
-  palco.append(el('div', {}, novo.caixa, lista));
-  await carregar();
+  // dados: { nota } para criar ou editar, { apagar: id } para apagar
+  async function enviarNota(dados) {
+    await enviar('/api/notas', { chave, ...dados });
+    await carregarNotas();
+  }
+
+  function irParaMomento(segundos) {
+    midia.currentTime = segundos;
+  }
+
+  function criarBloco(nota) {
+    const html = conteudo(nota, temTempo);
+    const texto = el('div', { className: 'texto', innerHTML: html });
+    if (temTempo) {
+      ligar(texto, irParaMomento);
+    }
+
+    // troca o texto pelo editor, no mesmo lugar
+    function editar() {
+      const edicao = criarEditor({
+        m: midia,
+        temTempo,
+        inicial: html,
+        aoSalvar: notaEditada => enviarNota({ nota: { ...notaEditada, id: nota.id } }),
+        aoCancelar: () => bloco.replaceWith(criarBloco(nota)),
+      });
+
+      bloco.replaceChildren(edicao.caixa);
+      bloco.className = 'editando';
+      edicao.focar();
+    }
+
+    function apagar() {
+      return enviarNota({ apagar: nota.id });
+    }
+
+    const bloco = el('div', { className: 'nota' },
+      texto,
+      opcoes(editar, apagar));
+    return bloco;
+  }
+
+  const editorNovo = criarEditor({
+    m: midia,
+    temTempo,
+    aoSalvar: nota => enviarNota({ nota }),
+  });
+
+  palco.append(el('div', {}, editorNovo.caixa, lista));
+  await carregarNotas();
 }

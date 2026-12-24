@@ -2,34 +2,86 @@
 import { el, estado, nomeDe } from './util.js';
 import { vazio } from './vazio.js';
 
-// abre o curso na aula k; momento (em segundos) é opcional
-export function ir(curso, k, momento = null) {
-  estado.abrir = k;
+const MAXIMO_DE_RESULTADOS = 100;
+
+// abre o curso na aula indicada; momento (em segundos) é opcional
+export function ir(curso, chave, momento = null) {
+  estado.abrir = chave;
   estado.momento = momento;
+
   const destino = '#' + encodeURIComponent(curso);
-  if (location.hash === destino) dispatchEvent(new HashChangeEvent('hashchange'));
-  else location.hash = destino;
+  if (location.hash === destino) {
+    // o endereço não muda, então avisa à mão para abrir a aula
+    dispatchEvent(new HashChangeEvent('hashchange'));
+  } else {
+    location.hash = destino;
+  }
 }
 
-const simples = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const semExtensao = k => nomeDe(k).replace(/\.[^.]+$/, '');
-const item = (curso, k) => el('button', { className: 'resultado', onclick: () => ir(curso, k) },
-  k ? semExtensao(k) : nomeDe(curso), el('small', { textContent: k ? nomeDe(curso) : 'Curso' }));
+// sem acentos e em minúsculas, para "Programação" ser achada com "programacao"
+function simplificar(texto) {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
 
-function filtrar(serve) {
+function semExtensao(caminho) {
+  return nomeDe(caminho).replace(/\.[^.]+$/, '');
+}
+
+function criarResultado(nome, detalhe, aoClicar) {
+  return el('button', { className: 'resultado', onclick: aoClicar },
+    nome,
+    el('small', { textContent: detalhe }));
+}
+
+// cursos e aulas que têm o termo no nome
+function buscar(termo) {
+  const procurado = simplificar(termo);
   const achados = [];
-  for (const [curso, lista] of estado.cursos) {
-    if (serve(curso)) achados.push(item(curso));
-    achados.push(...lista.filter(serve).map(k => item(curso, k)));
+
+  function combina(caminho) {
+    return simplificar(nomeDe(caminho)).includes(procurado);
   }
-  return achados.length ? achados.slice(0, 100) : [vazio({ simbolo: 'busca', titulo: 'Nada encontrado',
-    texto: 'Nenhum curso ou aula tem esse nome. Tente outra palavra.' })];
+
+  for (const [curso, lista] of estado.cursos) {
+    const nomeDoCurso = nomeDe(curso);
+
+    if (combina(curso)) {
+      achados.push(criarResultado(nomeDoCurso, 'Curso', () => ir(curso)));
+    }
+    for (const chave of lista.filter(combina)) {
+      achados.push(criarResultado(semExtensao(chave), nomeDoCurso, () => ir(curso, chave)));
+    }
+  }
+  return achados.slice(0, MAXIMO_DE_RESULTADOS);
+}
+
+function criarAvisoVazio() {
+  return vazio({
+    simbolo: 'busca',
+    titulo: 'Nada encontrado',
+    texto: 'Nenhum curso ou aula tem esse nome. Tente outra palavra.',
+  });
 }
 
 export function tela(nome, app) {
-  const titulos = { busca: 'Buscar' };
+  const ehBusca = nome === 'busca';
+  const titulo = el('h1', { textContent: ehBusca ? 'Buscar' : 'Studia' });
   const corpo = el('div');
-  app.replaceChildren(el('div', { className: 'inicio' }, el('h1', { textContent: titulos[nome] || 'Studia' }), corpo));
-  if (nome === 'busca') corpo.append(...filtrar(c => simples(nomeDe(c)).includes(simples(estado.termo || ''))));
-  else corpo.textContent = 'Esta tela não existe.';
+
+  app.replaceChildren(
+    el('div', { className: 'inicio' },
+      titulo,
+      corpo));
+
+  if (!ehBusca) {
+    corpo.textContent = 'Esta tela não existe.';
+    return;
+  }
+
+  const resultados = buscar(estado.termo || '');
+  if (resultados.length) {
+    corpo.append(...resultados);
+  } else {
+    corpo.append(criarAvisoVazio());
+  }
 }

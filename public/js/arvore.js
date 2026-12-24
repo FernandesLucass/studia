@@ -2,73 +2,192 @@
 import { el, estado, nomeDe, feitos, tipo, info, salvar } from './util.js';
 import { icone, pular } from './icones.js';
 
-const formatar = s => {
-  if (!s) return '';
-  const min = Math.max(1, Math.round(s / 60));
-  return min < 60 ? `${min}m` : `${Math.floor(min / 60)}h ${min % 60}m`;
-};
+// 4500 segundos viram "1h 15m"
+function formatarTempo(segundos) {
+  if (!segundos) {
+    return '';
+  }
 
+  const minutos = Math.max(1, Math.round(segundos / 60));
+  if (minutos < 60) {
+    return `${minutos}m`;
+  }
+  return `${Math.floor(minutos / 60)}h ${minutos % 60}m`;
+}
+
+function iconeDaAula(chave) {
+  const tag = tipo(chave)[1];
+  if (tag === 'iframe') {
+    return icone('pdf');
+  }
+  if (tag === 'img') {
+    return icone('imagem');
+  }
+  return icone('video');
+}
+
+// quanto da aula já foi assistido, de 0 a 100
+function porcentagemDaAula(aula) {
+  if (aula?.visto) {
+    return 100;
+  }
+  if (aula?.dur) {
+    return aula.pos / aula.dur * 100;
+  }
+  return 0;
+}
+
+// devolve { nav, marcar }: o menu e a função que atualiza as marcações dele
 export function arvore(curso, lista, atual, abrir) {
-  const nav = el('nav'), pastas = new Map(), atualizar = [];
-  let tempos = {};
-  const marcar = () => atualizar.forEach(f => f());
+  const nav = el('nav');
+  const pastas = new Map(); // caminho da pasta → elemento <details>
+  const atualizacoes = []; // uma função para cada parte do menu que muda
+  let tempos = {}; // duração de cada aula; chega depois, do servidor
 
-  const circulo = el('span', { className: 'circulo' }), contagem = el('small');
-  nav.append(el('div', { className: 'resumo-curso' }, circulo,
-    el('div', {}, el('strong', { textContent: 'Conteúdo do Curso' }), contagem)));
-  atualizar.push(() => {
-    const pct = lista.length ? Math.floor(feitos(lista) / lista.length * 100) : 0;
-    circulo.style.setProperty('--p', pct);
-    circulo.dataset.texto = pct + '%';
-    const total = formatar(lista.reduce((soma, a) => soma + (tempos[a] || 0), 0));
-    contagem.textContent = `${feitos(lista)} de ${lista.length} lições` + (total ? ` · ${total}` : '');
-  });
+  function marcar() {
+    atualizacoes.forEach(atualizar => atualizar());
+  }
 
-  for (const k of lista) {
-    let pai = nav, caminho = curso;
-    for (const nome of k.slice(curso.length + 1).split('/').slice(0, -1)) {
+  // " · 2h 10m", ou vazio enquanto as durações não chegam
+  function textoDoTempo(aulas) {
+    const segundos = aulas.reduce((soma, chave) => soma + (tempos[chave] || 0), 0);
+    const total = formatarTempo(segundos);
+    return total ? ` · ${total}` : '';
+  }
+
+  function criarResumo() {
+    const circulo = el('span', { className: 'circulo' });
+    const contagem = el('small');
+    const textos = el('div', {},
+      el('strong', { textContent: 'Conteúdo do Curso' }),
+      contagem);
+
+    atualizacoes.push(() => {
+      const vistas = feitos(lista);
+      const porcentagem = lista.length ? Math.floor(vistas / lista.length * 100) : 0;
+
+      circulo.style.setProperty('--p', porcentagem);
+      circulo.dataset.texto = porcentagem + '%';
+      contagem.textContent = `${vistas} de ${lista.length} lições` + textoDoTempo(lista);
+    });
+
+    return el('div', { className: 'resumo-curso' },
+      circulo,
+      textos);
+  }
+
+  function criarPasta(nome, caminho) {
+    const aulasDaPasta = lista.filter(chave => chave.startsWith(caminho + '/'));
+    const resumo = el('small');
+    const titulo = el('summary', {},
+      icone('pasta'),
+      icone('aberta'),
+      el('span', { className: 'nome' }, nome, resumo));
+
+    // já começa aberta se a aula atual está dentro dela
+    const pasta = el('details', { open: atual.startsWith(caminho + '/') }, titulo);
+
+    atualizacoes.push(() => {
+      const vistas = feitos(aulasDaPasta);
+      const total = aulasDaPasta.length;
+
+      resumo.textContent = `${vistas} de ${total}` + textoDoTempo(aulasDaPasta);
+      pasta.classList.toggle('feito', vistas === total);
+    });
+    return pasta;
+  }
+
+  // devolve o elemento onde a aula deve ficar, criando as pastas que faltarem
+  function pastaDaAula(chave) {
+    const nomes = chave.slice(curso.length + 1).split('/').slice(0, -1);
+    let pai = nav;
+    let caminho = curso;
+
+    for (const nome of nomes) {
       caminho += '/' + nome;
       if (!pastas.has(caminho)) {
-        const resumo = el('small');
-        const d = el('details', { open: atual.startsWith(caminho + '/') },
-          el('summary', {}, icone('pasta'), icone('aberta'), el('span', { className: 'nome' }, nome, resumo)));
-        const dele = lista.filter(a => a.startsWith(caminho + '/'));
-        atualizar.push(() => {
-          const total = formatar(dele.reduce((soma, a) => soma + (tempos[a] || 0), 0));
-          resumo.textContent = `${feitos(dele)} de ${dele.length}` + (total ? ` · ${total}` : '');
-          d.classList.toggle('feito', feitos(dele) === dele.length);
-        });
-        pai.append(d); pastas.set(caminho, d);
+        const pasta = criarPasta(nome, caminho);
+        pai.append(pasta);
+        pastas.set(caminho, pasta);
       }
       pai = pastas.get(caminho);
     }
-        const alternar = campo => e => {
-      e.stopPropagation(); // não abre a aula
-      const d = info(k);
-      d[campo] = !d[campo];
-      salvar(k); marcar(); estado.aoMudar?.();
-        if (d[campo]) pular(campo === 'fav' ? e.currentTarget.querySelector('.coracao') : e.currentTarget);
-    };
-    const anel = el('span', { className: 'anel', title: 'Marcar como visto', onclick: alternar('visto') });
-    const tempo = el('span');
-    const duracao = el('small', { className: 'duracao', title: 'Favoritar', onclick: alternar('fav') }, tempo, icone('coracao'));
-    const tag = tipo(k)[1];
-    const b = el('button', { onclick: () => { atual = k; abrir(k); } },
-      anel, icone(tag === 'iframe' ? 'pdf' : tag === 'img' ? 'imagem' : 'video'),
-      el('span', { className: 'nome', textContent: nomeDe(k) }), duracao);
-    atualizar.push(() => {
-      const d = estado.progresso[k];
-      anel.style.setProperty('--p', d?.visto ? 100 : d?.dur ? d.pos / d.dur * 100 : 0);
-      tempo.textContent = formatar(tempos[k]);
-      anel.classList.toggle('ok', !!d?.visto);
-      duracao.classList.toggle('fav', !!d?.fav);
-      b.className = (d?.visto ? 'feito ' : '') + (k === atual ? 'atual' : '');
+    return pai;
+  }
+
+  // inverte "visto" ou "fav" e anima o alvo quando a opção é ligada
+  function alternar(evento, chave, campo, alvo) {
+    evento.stopPropagation(); // não abre a aula
+
+    const aula = info(chave);
+    aula[campo] = !aula[campo];
+    salvar(chave);
+    marcar();
+    if (estado.aoMudar) {
+      estado.aoMudar();
+    }
+
+    if (aula[campo]) {
+      pular(alvo);
+    }
+  }
+
+  function criarAula(chave) {
+    const anel = el('span', {
+      className: 'anel',
+      title: 'Marcar como visto',
+      onclick: evento => alternar(evento, chave, 'visto', anel),
     });
-    b.dataset.k = k; pai.append(b);
+
+    const tempo = el('span');
+    const coracao = icone('coracao');
+    const duracao = el('small', {
+      className: 'duracao',
+      title: 'Favoritar',
+      onclick: evento => alternar(evento, chave, 'fav', coracao),
+    }, tempo, coracao);
+
+    function abrirAula() {
+      atual = chave;
+      abrir(chave);
+    }
+
+    const botao = el('button', { onclick: abrirAula },
+      anel,
+      iconeDaAula(chave),
+      el('span', { className: 'nome', textContent: nomeDe(chave) }),
+      duracao);
+    botao.dataset.k = chave; // usado por irPara, em acoes.js
+
+    atualizacoes.push(() => {
+      const aula = estado.progresso[chave];
+      const vista = Boolean(aula?.visto);
+
+      anel.style.setProperty('--p', porcentagemDaAula(aula));
+      anel.classList.toggle('ok', vista);
+      tempo.textContent = formatarTempo(tempos[chave]);
+      duracao.classList.toggle('fav', Boolean(aula?.fav));
+
+      const classeFeito = vista ? 'feito ' : '';
+      const classeAtual = chave === atual ? 'atual' : '';
+      botao.className = classeFeito + classeAtual;
+    });
+    return botao;
+  }
+
+  nav.append(criarResumo());
+  for (const chave of lista) {
+    const pai = pastaDaAula(chave);
+    pai.append(criarAula(chave));
   }
 
   fetch('/api/duracoes?p=' + encodeURIComponent(curso))
-    .then(r => r.json()).then(t => { tempos = t; marcar(); })
-    .catch(e => console.warn('Sem durações', e));
+    .then(resposta => resposta.json())
+    .then(duracoes => {
+      tempos = duracoes;
+      marcar();
+    })
+    .catch(erro => console.warn('Sem durações', erro));
+
   return { nav, marcar };
 }

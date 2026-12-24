@@ -1,78 +1,231 @@
 // Campo de texto formatado, usado para criar e editar comentários.
 import { el } from './util.js';
 
-export const tempo = s => {
-  s = Math.floor(s);
-  const h = Math.floor(s / 3600), min = Math.floor(s / 60) % 60, seg = String(s % 60).padStart(2, '0');
-  return h ? `${h}:${String(min).padStart(2, '0')}:${seg}` : `${min}:${seg}`;
-};
-export const MOMENTO = /(@(?:\d+:)?\d{1,2}:\d{2})/;
-export const segundos = marca => marca.slice(1).split(':').reduce((total, n) => total * 60 + +n, 0);
+// ---------- tempo do vídeo ----------
 
-const TAGS = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's' };
+// 155 vira "2:35"; com uma hora ou mais, "1:02:35"
+export function tempo(totalDeSegundos) {
+  const total = Math.floor(totalDeSegundos);
+  const horas = Math.floor(total / 3600);
+  const minutos = Math.floor(total / 60) % 60;
+  const segundosTexto = String(total % 60).padStart(2, '0');
+
+  if (horas) {
+    const minutosTexto = String(minutos).padStart(2, '0');
+    return `${horas}:${minutosTexto}:${segundosTexto}`;
+  }
+  return `${minutos}:${segundosTexto}`;
+}
+
+// encontra marcas como "@2:35" e "@1:02:35"
+export const MOMENTO = /(@(?:\d+:)?\d{1,2}:\d{2})/;
+
+// o contrário de "tempo": "@2:35" vira 155
+export function segundos(marca) {
+  const partes = marca.slice(1).split(':');
+  return partes.reduce((total, parte) => total * 60 + Number(parte), 0);
+}
+
+// ---------- limpeza do HTML ----------
+
+// únicas formatações aceitas, e a tag usada para guardar cada uma
+const TAGS = {
+  B: 'b',
+  STRONG: 'b',
+  I: 'i',
+  EM: 'i',
+  U: 'u',
+  S: 's',
+  STRIKE: 's',
+};
+
+// Cria uma cópia segura: o texto e as tags permitidas são refeitos do zero, sem atributos.
+// Das outras tags, fica só o conteúdo.
+function copiarNo(no) {
+  if (no.nodeType === Node.TEXT_NODE) {
+    return document.createTextNode(no.textContent);
+  }
+  if (no.nodeName === 'BR') {
+    return el('br');
+  }
+
+  const tag = TAGS[no.nodeName];
+  const copia = tag ? el(tag) : document.createDocumentFragment();
+
+  // o navegador cria uma DIV para cada linha nova
+  if (no.nodeName === 'DIV') {
+    copia.append(el('br'));
+  }
+  copia.append(...copiarFilhos(no));
+  return copia;
+}
+
+function copiarFilhos(no) {
+  return [...no.childNodes].map(copiarNo);
+}
+
+// proteção contra HTML malicioso: só o que copiarNo permite chega à tela
 export function limpar(html) {
-  const copiar = no => {
-    if (no.nodeType === 3) return document.createTextNode(no.textContent);
-    if (no.nodeName === 'BR') return el('br');
-    const caixa = TAGS[no.nodeName] ? el(TAGS[no.nodeName]) : document.createDocumentFragment();
-    if (no.nodeName === 'DIV') caixa.append(el('br'));
-    caixa.append(...[...no.childNodes].map(copiar));
-    return caixa;
-  };
   const corpo = new DOMParser().parseFromString(html, 'text/html').body;
-  return el('div', {}, ...[...corpo.childNodes].map(copiar)).innerHTML;
+  return el('div', {}, ...copiarFilhos(corpo)).innerHTML;
+}
+
+// ---------- editor ----------
+
+function inserirTexto(texto) {
+  document.execCommand('insertText', false, texto);
+}
+
+function colarSemFormatacao(evento) {
+  evento.preventDefault();
+  inserirTexto(evento.clipboardData.getData('text/plain'));
+}
+
+// o @ só vira tempo no começo do texto ou depois de espaço ou "(", para não estragar e-mails
+function podeMarcarTempo() {
+  const { anchorNode, anchorOffset } = getSelection();
+  if (anchorNode.nodeType !== Node.TEXT_NODE) {
+    return true;
+  }
+
+  const letraAnterior = anchorNode.textContent[anchorOffset - 1];
+  return !letraAnterior || /[\s(]/.test(letraAnterior);
+}
+
+// botões de negrito, itálico, sublinhado e tachado
+function criarFormatacao(editor) {
+  const formatos = []; // pares de [botão, comando]
+
+  // destaca os botões das formatações usadas onde está o cursor
+  function marcarAtivos() {
+    for (const [botao, comando] of formatos) {
+      botao.classList.toggle('ativo', document.queryCommandState(comando));
+    }
+  }
+
+  function criarBotao(rotulo, comando, dica) {
+    function formatar() {
+      editor.focus();
+      document.execCommand(comando);
+      marcarAtivos();
+    }
+
+    const botao = el('button', { title: dica, innerHTML: rotulo, onclick: formatar });
+    formatos.push([botao, comando]);
+    return botao;
+  }
+
+  const botoes = [
+    criarBotao('<b>N</b>', 'bold', 'Negrito (Ctrl+B)'),
+    criarBotao('<i>I</i>', 'italic', 'Itálico (Ctrl+I)'),
+    criarBotao('<u>S</u>', 'underline', 'Sublinhado (Ctrl+U)'),
+    criarBotao('<s>T</s>', 'strikeThrough', 'Tachado (Ctrl+Shift+X)'),
+  ];
+  return { botoes, marcarAtivos };
 }
 
 // m é o vídeo da aula; sem ele, o tempo ainda pode ser digitado à mão (@2:35)
-export function criarEditor({ m, temTempo, inicial = '', aoSalvar, aoCancelar }) {
-  const editor = el('div', { className: 'editor', contentEditable: 'true', innerHTML: limpar(inicial) });
-  editor.dataset.dica = (temTempo && m ? 'Digite @ para marcar o tempo do vídeo. ' : '') + 'Enter salva, Shift+Enter pula linha';
+export function criarEditor({ m: video, temTempo, inicial = '', aoSalvar, aoCancelar }) {
+  const editor = el('div', {
+    className: 'editor',
+    contentEditable: 'true',
+    innerHTML: limpar(inicial),
+  });
+  const dicaDoTempo = temTempo && video ? 'Digite @ para marcar o tempo do vídeo. ' : '';
+  editor.dataset.dica = dicaDoTempo + 'Enter salva, Shift+Enter pula linha';
 
-  const formatos = [];
-  const marcarAtivos = () => formatos.forEach(([b, comando]) =>
-    b.classList.toggle('ativo', document.queryCommandState(comando)));
-  const botao = (rotulo, comando, titulo) => {
-    const b = el('button', { title: titulo, innerHTML: rotulo,
-      onclick: () => { editor.focus(); document.execCommand(comando); marcarAtivos(); } });
-    formatos.push([b, comando]);
-    return b;
-  };
-  const cancelar = () => { editor.innerHTML = limpar(inicial); editor.blur(); aoCancelar?.(); };
-  const rodape = el('div', { className: 'rodape-editor', onmousedown: e => e.preventDefault() },
-    botao('<b>N</b>', 'bold', 'Negrito (Ctrl+B)'), botao('<i>I</i>', 'italic', 'Itálico (Ctrl+I)'),
-    botao('<u>S</u>', 'underline', 'Sublinhado (Ctrl+U)'), botao('<s>T</s>', 'strikeThrough', 'Tachado (Ctrl+Shift+X)'),
-    el('button', { className: 'cancelar', textContent: 'Cancelar', title: 'Cancelar (Esc)', onclick: cancelar }));
-  const caixa = el('div', { className: 'caixa-nota' }, editor, rodape);
-  editor.onfocus = () => caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-  editor.onbeforeinput = e => {
-    if (!temTempo || !m || e.data !== '@') return;
-    const { anchorNode, anchorOffset } = getSelection();
-    const antes = anchorNode.nodeType === 3 ? anchorNode.textContent[anchorOffset - 1] : '';
-    if (antes && !/[\s(]/.test(antes)) return;
-    e.preventDefault();
-    document.execCommand('insertText', false, '@' + tempo(m.currentTime) + ' ');
-  };
-  editor.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
-    // atualiza ao digitar, clicar, selecionar ou usar atalhos
-  editor.onkeyup = editor.onmouseup = editor.oninput = marcarAtivos;
-  editor.addEventListener('focus', () => setTimeout(marcarAtivos));
-  
+  const { botoes, marcarAtivos } = criarFormatacao(editor);
   let salvando = false;
-  editor.onkeydown = async e => {
-    if (e.key === 'Escape') { e.preventDefault(); return cancelar(); }
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') {
-      e.preventDefault(); return document.execCommand('strikeThrough');
+
+  function cancelar() {
+    editor.innerHTML = limpar(inicial);
+    editor.blur();
+    if (aoCancelar) {
+      aoCancelar();
     }
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-    e.preventDefault();
-    if (salvando || !editor.textContent.trim()) return;
-    salvando = true;
+  }
+
+  // o primeiro tempo escrito no texto, em segundos; null se não houver
+  function momentoEscrito() {
     const marca = temTempo && editor.textContent.match(MOMENTO);
+    return marca ? segundos(marca[1]) : null;
+  }
+
+  async function salvarNota() {
+    if (salvando || !editor.textContent.trim()) {
+      return;
+    }
+
+    salvando = true;
+    const momento = momentoEscrito();
     try {
-      await aoSalvar({ t: marca ? segundos(marca[1]) : null, html: limpar(editor.innerHTML) });
+      await aoSalvar({ t: momento, html: limpar(editor.innerHTML) });
       editor.innerHTML = '';
-    } finally { salvando = false; }
-  };
+    } finally {
+      salvando = false; // se falhar, o texto continua no campo para tentar de novo
+    }
+  }
+
+  // troca o @ digitado pelo tempo atual do vídeo
+  function completarTempo(evento) {
+    if (!temTempo || !video || evento.data !== '@') {
+      return;
+    }
+    if (!podeMarcarTempo()) {
+      return;
+    }
+
+    evento.preventDefault();
+    inserirTexto('@' + tempo(video.currentTime) + ' ');
+  }
+
+  async function usarAtalho(evento) {
+    if (evento.key === 'Escape') {
+      evento.preventDefault();
+      cancelar();
+      return;
+    }
+
+    if (evento.ctrlKey && evento.shiftKey && evento.key.toLowerCase() === 'x') {
+      evento.preventDefault();
+      document.execCommand('strikeThrough');
+      return;
+    }
+
+    // isComposing: o Enter está só confirmando um acento ou sugestão do teclado
+    if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) {
+      evento.preventDefault();
+      await salvarNota();
+    }
+  }
+
+  const botaoCancelar = el('button', {
+    className: 'cancelar',
+    textContent: 'Cancelar',
+    title: 'Cancelar (Esc)',
+    onclick: cancelar,
+  });
+
+  // sem o preventDefault, clicar nos botões tiraria o cursor do texto
+  const rodape = el('div', {
+    className: 'rodape-editor',
+    onmousedown: evento => evento.preventDefault(),
+  }, ...botoes, botaoCancelar);
+
+  const caixa = el('div', { className: 'caixa-nota' },
+    editor,
+    rodape);
+
+  editor.onfocus = () => caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  editor.onbeforeinput = completarTempo;
+  editor.onpaste = colarSemFormatacao;
+  editor.onkeydown = usarAtalho;
+
+  // atualiza ao digitar, clicar, selecionar ou usar atalhos
+  editor.onkeyup = marcarAtivos;
+  editor.onmouseup = marcarAtivos;
+  editor.oninput = marcarAtivos;
+  editor.addEventListener('focus', () => setTimeout(marcarAtivos));
+
   return { caixa, focar: () => editor.focus() };
 }

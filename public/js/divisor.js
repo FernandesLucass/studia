@@ -1,22 +1,42 @@
 // Barra que se arrasta para alargar a lista lateral.
 import { el } from './util.js';
+
 const MINIMO = 360;
 
 // vai até onde o vídeo não precisa encolher (ou 460px em telas menores)
-const maximo = () => Math.max(460, innerWidth - Math.min(1200, innerHeight * 0.74 * 16 / 9) - 70);
+function larguraMaxima() {
+  const alturaDoVideo = innerHeight * 0.74;
+  const larguraDoVideo = Math.min(1200, alturaDoVideo * 16 / 9);
+  return Math.max(460, innerWidth - larguraDoVideo - 70);
+}
+
+// aplica a largura dentro dos limites e devolve o valor usado
+function aplicarLargura(largura) {
+  const larguraFinal = Math.min(larguraMaxima(), Math.max(MINIMO, largura));
+  document.documentElement.style.setProperty('--lateral', larguraFinal + 'px');
+  return larguraFinal;
+}
 
 export function divisor() {
   const barra = el('div', { className: 'divisor', title: 'Arraste para ajustar' });
-  const aplicar = largura => {
-    const final = Math.min(maximo(), Math.max(MINIMO, largura));
-    document.documentElement.style.setProperty('--lateral', final + 'px');
-    return final;
+
+  aplicarLargura(Number(localStorage.lateral) || MINIMO);
+
+  barra.onpointerdown = evento => {
+    evento.preventDefault();
+    barra.setPointerCapture(evento.pointerId);
   };
-  aplicar(+localStorage.lateral || MINIMO);
-  barra.onpointerdown = e => { e.preventDefault(); barra.setPointerCapture(e.pointerId); };
-  barra.onpointermove = e => {
-    if (barra.hasPointerCapture(e.pointerId)) localStorage.lateral = aplicar(innerWidth - e.clientX);
+
+  barra.onpointermove = evento => {
+    if (barra.hasPointerCapture(evento.pointerId)) {
+      localStorage.lateral = aplicarLargura(innerWidth - evento.clientX);
+    }
   };
-  barra.ondblclick = () => localStorage.lateral = aplicar(MINIMO);
+
+  // clique duplo volta à largura inicial
+  barra.ondblclick = () => {
+    localStorage.lateral = aplicarLargura(MINIMO);
+  };
+
   return barra;
 }

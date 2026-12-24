@@ -1,26 +1,53 @@
 // Informações abaixo do vídeo/documento: pasta, nome e próximo conteúdo.
 import { el, estado, nomeDe } from './util.js';
 
-const semExtensao = caminho => nomeDe(caminho).replace(/\.[^.]+$/, '');
-const pastaDe = caminho => caminho.slice(0, caminho.lastIndexOf('/'));
+function semExtensao(caminho) {
+  return nomeDe(caminho).replace(/\.[^.]+$/, '');
+}
 
-export function cabecalho(k, midia) {
-  const [curso, lista] = [...estado.cursos].find(([, l]) => l.includes(k));
-  const daPasta = lista.filter(a => pastaDe(a) === pastaDe(k));
-  const pasta = pastaDe(k).slice(curso.length + 1).split('/').join(' — ') || nomeDe(curso);
-  const proximo = lista[lista.indexOf(k) + 1];
+function pastaDe(caminho) {
+  return caminho.slice(0, caminho.lastIndexOf('/'));
+}
 
-  const acima = el('small');
-  const escrever = segundos => {
-    const partes = [pasta, `Lição ${daPasta.indexOf(k) + 1} de ${daPasta.length}`];
-    if (segundos) partes.push(`${Math.max(1, Math.round(segundos / 60))}min`);
-    acima.textContent = partes.join(' · ');
-  };
-  escrever(estado.progresso[k]?.dur);
-  midia.addEventListener('loadedmetadata', () => escrever(midia.duration));
+// "curso/módulo 1/parte 2/aula.mp4" vira "módulo 1 — parte 2"
+function descreverPasta(curso, chave) {
+  const dentroDoCurso = pastaDe(chave).slice(curso.length + 1);
+  return dentroDoCurso.split('/').join(' — ') || nomeDe(curso);
+}
 
-  const bloco = el('div', { className: 'cabecalho' }, acima, el('h2', { textContent: semExtensao(k) }));
-  if (proximo) bloco.append(el('small', {}, 'Próximo conteúdo: ',
-    el('span', { className: 'proximo', textContent: semExtensao(proximo) })));
+export function cabecalho(chave, midia) {
+  const cursos = [...estado.cursos];
+  const [curso, lista] = cursos.find(([, aulas]) => aulas.includes(chave));
+  const aulasDaPasta = lista.filter(aula => pastaDe(aula) === pastaDe(chave));
+  const proximo = lista[lista.indexOf(chave) + 1];
+
+  const pasta = descreverPasta(curso, chave);
+  const licao = `Lição ${aulasDaPasta.indexOf(chave) + 1} de ${aulasDaPasta.length}`;
+  const resumo = el('small');
+
+  function escreverResumo(segundos) {
+    const partes = [pasta, licao];
+    if (segundos) {
+      const minutos = Math.max(1, Math.round(segundos / 60));
+      partes.push(`${minutos}min`);
+    }
+    resumo.textContent = partes.join(' · ');
+  }
+
+  // usa a duração já salva até a mídia informar a verdadeira
+  escreverResumo(estado.progresso[chave]?.dur);
+  midia.addEventListener('loadedmetadata', () => escreverResumo(midia.duration));
+
+  const bloco = el('div', { className: 'cabecalho' },
+    resumo,
+    el('h2', { textContent: semExtensao(chave) }));
+
+  if (proximo) {
+    const nomeDoProximo = el('span', {
+      className: 'proximo',
+      textContent: semExtensao(proximo),
+    });
+    bloco.append(el('small', {}, 'Próximo conteúdo: ', nomeDoProximo));
+  }
   return bloco;
 }
