@@ -1,0 +1,92 @@
+/* Tela inicial: continuar, cards dos cursos e menu de ordenação. */
+
+/* ---------- continuar de onde parou ---------- */
+
+.continuar {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--painel);
+  text-align: left;
+}
+
+.continuar .capa {
+  min-height: 300px;
+}
+
+.continuar .capa strong {
+  font-size: 38px;
+}
+
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px;
+}
+
+.detalhes h2 {
+  margin: 0;
+}
+
+@media (max-width: 850px) {
+  .continuar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- card de curso ---------- */
+
+.cartao {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.cartao .capa {
+  border-radius: 14px;
+}
+
+.cartao-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- ordenação ---------- */
+
+.ordem {
+  position: relative;
+}
+
+.botao-ordem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--fraco);
+}
+
+.botao-ordem:hover {
+  color: var(--fg);
+}
+
+.painel-ordem {
+  left: auto;
+  width: 250px;
+}
+
+.painel-ordem small {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 14px 2px;
+  border-top: 1px solid var(--linha);
+  font-size: 12px;
+}

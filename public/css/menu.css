@@ -1,0 +1,211 @@
+/* Barra de navegação da esquerda. */
+
+#menu {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 56px;
+  padding: 10px 8px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--linha);
+  background: var(--barra);
+  transition: width 0.2s;
+}
+
+#menu a,
+#menu button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#menu a:hover,
+#menu button:hover,
+#menu a.ativo {
+  background: var(--card);
+}
+
+#menu small {
+  display: block;
+  padding: 12px 10px 4px;
+}
+
+#menu .rotulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#menu .logo {
+  gap: 8px;
+  font-size: 15px;
+}
+
+#menu .logo img {
+  width: 22px;
+  height: 22px;
+}
+
+/* empurra as configurações e o foguinho para o fim da barra */
+#menu a[data-tela='config'] {
+  margin-top: auto;
+}
+
+/* ---------- aberta e recolhida ---------- */
+
+.menu-aberto #menu {
+  width: 220px;
+}
+
+/* na aula, o menu aberto passa por cima do vídeo em vez de empurrar */
+.menu-aberto:not(.na-sala) body {
+  padding-left: 220px;
+}
+
+:root:not(.menu-aberto) #menu .rotulo {
+  display: none;
+}
+
+:root:not(.menu-aberto) .recentes {
+  display: none;
+}
+
+/* ---------- ícones preenchidos na tela ativa ---------- */
+
+#menu a.ativo .casa svg,
+#menu a.ativo .coracao svg,
+#menu a.ativo .anotacao rect {
+  fill: currentColor;
+}
+
+#menu a.ativo .anotacao path {
+  stroke: var(--card);
+}
+
+#menu a.ativo .grafico svg {
+  stroke-width: 3.8;
+}
+
+/* ---------- busca ---------- */
+
+.campo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--card);
+  cursor: text;
+}
+
+.campo:focus-within {
+  border-color: var(--fraco);
+}
+
+.campo input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: 0;
+}
+
+:root:not(.menu-aberto) .campo {
+  border-color: transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.resultado {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.resultado small {
+  display: block;
+}
+
+/* ---------- foguinho ---------- */
+
+#menu .sequencia {
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+}
+
+.sequencia.acesa .icone {
+  color: #ef4444;
+}
+
+.sequencia .icone {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+
+/* chama preenchida, escondida até acender */
+.sequencia .cheia {
+  position: absolute;
+  inset: 0;
+  fill: currentColor;
+  clip-path: inset(100% 0 0);
+}
+
+.sequencia.acesa .cheia {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .acendendo .cheia {
+    animation: encher 0.9s ease-out;
+  }
+
+  .acendendo .icone {
+    animation: chama 1.4s ease-in-out;
+  }
+}
+
+@keyframes encher {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes chama {
+  15% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+
+  35% {
+    transform: rotate(11deg) scale(1.2, 1.3);
+  }
+
+  55% {
+    transform: rotate(-8deg) scale(1.3, 1.2);
+  }
+
+  75% {
+    transform: rotate(5deg) scale(1.1, 1.2);
+  }
+}

@@ -1,0 +1,417 @@
+/* Tela da aula: vídeo de um lado e lista de aulas do outro. */
+
+/* --reserva é a altura que sobra para o topo, o nome da aula e as notas */
+:root {
+  --reserva: 270px;
+}
+
+.sala {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: all 0.25s ease;
+}
+
+/* ---------- vídeo, PDF ou imagem ---------- */
+
+/* o espaço da barra de rolagem fica reservado: o vídeo não se mexe quando ela aparece */
+.palco {
+  padding: 12px 4px 12px 12px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.palco > * {
+  transition: all 0.25s ease;
+}
+
+.quadro {
+  position: relative;
+}
+
+video-neutral-skin {
+  display: block;
+  width: 100%;
+  height: calc(100vh - var(--reserva));
+  min-height: 360px;
+  transition: all 0.25s ease;
+}
+
+/* aspect-ratio e max-height desligam os valores que o player define */
+:root .palco video-neutral-skin,
+:root .palco video {
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.palco video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: #000;
+  object-fit: contain;
+  transition: all 0.25s ease;
+}
+
+.palco iframe {
+  display: block;
+  width: 100%;
+  height: max(420px, calc(100vh - var(--reserva)));
+  border: 0;
+}
+
+.palco img {
+  max-height: calc(100vh - var(--reserva));
+  margin-inline: auto;
+}
+
+/* ---------- nome da aula e botões ---------- */
+
+.rodape-aula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.cabecalho {
+  flex: 1;
+  min-width: 260px;
+}
+
+.cabecalho h2 {
+  margin: 2px 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.proximo {
+  color: var(--fg);
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acoes button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  border-radius: 20px;
+}
+
+.acoes .seguir {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--barra);
+  font-weight: 600;
+}
+
+.acoes .seguir:disabled {
+  opacity: 0.4;
+}
+
+.coracao-botao.fav {
+  color: var(--vermelho);
+}
+
+.coracao-botao.fav svg {
+  fill: currentColor;
+}
+
+/* ---------- contagem para a próxima lição ---------- */
+
+.proxima {
+  position: absolute;
+  z-index: 5;
+  right: 20px;
+  bottom: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(340px, calc(100% - 40px));
+  padding: 16px;
+  border-radius: 14px;
+  background: #18181bf2;
+  color: #f4f4f5;
+  box-shadow: 0 8px 30px #0008;
+}
+
+.proxima span {
+  color: #b4b4bd;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.proxima div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.proxima button {
+  padding: 7px 16px;
+  border: 1px solid #4b4b52;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+}
+
+.proxima .principal {
+  border-color: #fff;
+  background: #fff;
+  color: #18181b;
+}
+
+/* ---------- lista de aulas ---------- */
+
+nav {
+  padding: 12px;
+  overflow: auto;
+  border-left: 1px solid var(--linha);
+  background: var(--barra);
+  transition: all 0.25s ease;
+}
+
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+nav details > button {
+  width: calc(100% - 28px);
+}
+
+nav button.atual {
+  background: var(--card);
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+}
+
+/* resumo no alto da lista, que continua visível ao rolar */
+.resumo-curso {
+  position: sticky;
+  z-index: 2;
+  top: -12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  margin: -12px -12px 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--linha);
+  background: var(--barra);
+  line-height: 1.3;
+}
+
+.resumo-curso small {
+  display: block;
+}
+
+.circulo {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 11px;
+}
+
+.circulo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ok) calc(var(--p) * 1%), var(--linha) 0);
+  mask: radial-gradient(transparent 16px, #000 17px);
+}
+
+.circulo::after {
+  content: attr(data-texto);
+}
+
+/* ---------- pastas da lista ---------- */
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+summary small {
+  display: block;
+  font-weight: 400;
+}
+
+details > :not(summary) {
+  margin-left: 28px;
+}
+
+/* linha vertical que liga as aulas à pasta */
+details[open] {
+  position: relative;
+}
+
+details[open]::before {
+  content: '';
+  position: absolute;
+  top: 48px;
+  bottom: 0;
+  left: 0;
+  border-left: 2px solid var(--linha);
+}
+
+nav > details {
+  padding-block: 4px;
+  border-bottom: 2px dotted var(--linha);
+}
+
+nav > details[open] {
+  padding-bottom: 18px;
+}
+
+nav > details[open]::before {
+  bottom: 18px;
+}
+
+/* troca o ícone da pasta fechada pelo da aberta */
+.icone.aberta,
+details[open] > summary > .pasta {
+  display: none;
+}
+
+details[open] > summary > .aberta {
+  display: inline-flex;
+}
+
+/* ---------- aulas vistas e favoritas ---------- */
+
+.feito,
+.feito small {
+  color: var(--ok);
+}
+
+nav button.feito,
+nav button.feito small {
+  color: var(--fraco);
+}
+
+.duracao {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 52px;
+  min-height: 20px;
+  cursor: pointer;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* o coração aparece no lugar da duração */
+.duracao .coracao,
+.duracao:hover > span,
+.duracao.fav > span {
+  display: none;
+}
+
+.duracao:hover .coracao,
+.duracao.fav .coracao {
+  display: inline-flex;
+}
+
+.duracao.fav {
+  color: var(--vermelho);
+}
+
+.duracao.fav svg {
+  fill: currentColor;
+}
+
+/* ---------- telas largas: lista fixa na direita ---------- */
+
+.divisor {
+  display: none;
+  transition: all 0.25s ease;
+}
+
+@media (min-width: 851px) {
+  /* --lateral é a largura da lista, que muda ao arrastar o divisor (veja divisor.js) */
+  .sala {
+    grid-template-columns: minmax(0, 1fr) 6px var(--lateral, 360px);
+  }
+
+  .na-sala header {
+    margin-right: calc(var(--lateral, 360px) + 6px);
+  }
+
+  .palco {
+    height: calc(100vh - 60px);
+  }
+
+  .sala nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: var(--lateral, 360px);
+    height: 100vh;
+  }
+
+  .divisor {
+    position: fixed;
+    top: 0;
+    right: var(--lateral, 360px);
+    bottom: 0;
+    display: block;
+    width: 6px;
+    background: var(--linha);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .divisor:hover,
+  .divisor:active {
+    background: var(--ok);
+  }
+
+  /* lista escondida pelo botão do topo */
+  .sem-lateral.na-sala header {
+    margin-right: 0;
+  }
+
+  .sem-lateral .sala {
+    grid-template-columns: minmax(0, 1fr) 0px 0px;
+  }
+
+  .sem-lateral .sala nav {
+    visibility: hidden;
+    transform: translateX(100%);
+  }
+
+  .sem-lateral .sala .divisor {
+    visibility: hidden;
+    transform: translateX(calc(var(--lateral, 360px) + 6px));
+  }
+}
+
+/* sem animação enquanto arrasta, para a lista acompanhar o mouse */
+:root:has(.divisor:active) * {
+  transition: none !important;
+}

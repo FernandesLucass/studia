@@ -1,0 +1,138 @@
+/* Tela de favoritos: cursos em cards e lições em linhas. */
+
+/* ---------- cursos ---------- */
+
+.cartao-favorito {
+  position: relative;
+}
+
+.cartao-favorito .cartao {
+  width: 100%;
+}
+
+/* espaço para o título não passar por baixo da bandeirinha */
+.cartao-favorito .capa strong {
+  padding-right: 40px;
+}
+
+.marca {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #0007;
+  color: #fff;
+}
+
+.marca:hover {
+  background: #000a;
+}
+
+/* ---------- lições ---------- */
+
+.grupo-licoes {
+  margin-top: 24px;
+}
+
+.grupo-licoes h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.licoes {
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--painel);
+}
+
+.licao {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+}
+
+.licao + .licao {
+  border-top: 1px solid var(--linha);
+}
+
+.licao:hover {
+  background: var(--card);
+}
+
+.licao-abrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+.licao-abrir > small {
+  flex: none;
+}
+
+.licao .nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.licao .nome small {
+  display: block;
+  font-weight: 400;
+}
+
+.licao .capa {
+  flex: none;
+  width: 80px;
+  height: 50px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background-size: 14px 14px, auto;
+}
+
+.licao .capa.foto {
+  background-size: cover;
+}
+
+.licao .capa > * {
+  display: none;
+}
+
+.marca-licao {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fraco);
+}
+
+.marca-licao:hover {
+  background: var(--linha);
+}
+
+.marca-licao.ativo {
+  color: var(--vermelho);
+}
+
+.marca-licao.ativo svg {
+  fill: currentColor;
+}

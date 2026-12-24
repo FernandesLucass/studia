@@ -1,0 +1,137 @@
+/* Tela de importar e editar curso. */
+
+.inicio.importacao {
+  max-width: 1280px;
+}
+
+.titulo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo-linha .barra {
+  margin: 0;
+}
+
+.acao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vassoura-acao .icone {
+  color: #60a5fa;
+}
+
+.lixo-acao .icone {
+  color: var(--vermelho);
+}
+
+/* ---------- duas colunas: formulário e conteúdo ---------- */
+
+/* a altura é limitada para o rodapé caber na tela; cada coluna rola sozinha */
+.colunas {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 12px;
+  height: calc(100vh - 260px);
+  min-height: 380px;
+  margin-top: 12px;
+}
+
+.colunas > .bloco {
+  min-height: 0;
+  overflow: auto;
+}
+
+@media (max-width: 900px) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* blocos que piscam enquanto a pasta não é escolhida */
+.espera {
+  animation: pulsar 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulsar {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- formulário ---------- */
+
+.form-curso .capa {
+  min-height: 120px;
+  border-radius: 14px;
+}
+
+.form-curso label,
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.form-curso input,
+.selecao {
+  padding: 5px 10px;
+}
+
+.form-curso input[type='file'] {
+  max-width: 100%;
+}
+
+.grupo {
+  position: relative;
+}
+
+.selecao {
+  text-align: left;
+}
+
+.cores {
+  display: flex;
+  gap: 10px;
+}
+
+.cores button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* ---------- conteúdo e rodapé ---------- */
+
+.pasta-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.pasta-linha small {
+  white-space: nowrap;
+}
+
+.rodape-importacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.rodape-importacao .barra {
+  margin: 0;
+}

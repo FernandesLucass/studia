@@ -1,0 +1,480 @@
+/* O que vale para o app inteiro: cores, elementos comuns, topo e peças repetidas nas telas. */
+
+/* ---------- cores ---------- */
+
+:root {
+  color-scheme: dark;
+  --barra: #0c0c0e;
+  --bg: #121214;
+  --painel: #1a1a1d;
+  --card: #232327;
+  --linha: #2c2c31;
+  --fg: #f4f4f5;
+  --fraco: #9a9aa2;
+  --ok: #4ade80;
+  --vermelho: #c4545c;
+  --link: #60a5fa;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --barra: #fff;
+  --bg: #f4f4f5;
+  --painel: #fff;
+  --card: #ececee;
+  --linha: #d4d4d8;
+  --fg: #18181b;
+  --fraco: #62626b;
+  --ok: #15803d;
+  --link: #2563eb;
+}
+
+/* ---------- elementos comuns ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+/* o espaço da barra de rolagem fica reservado: a página não anda ao trocar de filtro */
+:root:not(.na-sala) {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  padding-left: 56px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+small {
+  color: var(--fraco);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--ok);
+}
+
+button,
+input,
+select {
+  padding: 7px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- topo ---------- */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 60px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--linha);
+  background: var(--barra);
+  transition: all 0.25s ease;
+}
+
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.logo img {
+  width: 28px;
+  height: 28px;
+}
+
+#titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0 16px;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#titulo:not(:empty) {
+  padding-left: 14px;
+  border-left: 1px solid var(--linha);
+}
+
+#ferramentas {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-right: 12px;
+  margin-left: auto;
+}
+
+.ferramenta {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ferramenta:hover {
+  background: var(--card);
+}
+
+#tema {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+#tema svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* no escuro aparece o sol; no claro, a lua */
+#tema .lua,
+:root[data-tema='claro'] #tema .sol {
+  display: none;
+}
+
+:root[data-tema='claro'] #tema .lua {
+  display: block;
+}
+
+/* ---------- ícones ---------- */
+
+.icone {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.icone svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+/* parte do desenho que só aparece quando o botão está ativo */
+.icone .cheio {
+  opacity: 0;
+  stroke: none;
+}
+
+.ativo .icone .cheio {
+  opacity: 1;
+  fill: currentColor;
+}
+
+.ativo .favorito svg,
+.ativo .editar svg {
+  fill: currentColor;
+}
+
+/* ---------- estrutura das telas ---------- */
+
+.inicio {
+  max-width: 1100px;
+  margin: auto;
+  padding: 16px 24px;
+}
+
+.inicio.home {
+  max-width: 1320px;
+  overflow-x: clip;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 24px 0 16px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.bloco {
+  padding: 14px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--painel);
+}
+
+.bloco h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+/* ---------- botões ---------- */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 14px;
+}
+
+.principal {
+  display: inline-block;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--fg);
+  color: var(--barra);
+  font-weight: 600;
+}
+
+.principal.perigo {
+  background: var(--vermelho);
+  color: #fff;
+}
+
+/* ---------- capa do curso ---------- */
+
+/* --h é a cor escolhida para o curso (matiz, de 0 a 360) */
+.capa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 160px;
+  padding: 20px;
+  background:
+    radial-gradient(#fff2 25%, transparent 27%) 0 0 / 28px 28px,
+    linear-gradient(135deg, hsl(var(--h) 65% 36%), hsl(calc(var(--h) + 30) 75% 15%));
+  color: #fff;
+  text-align: left;
+}
+
+.capa strong {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.capa.foto {
+  background-position: center;
+  background-size: cover;
+}
+
+/* ---------- anel de progresso ---------- */
+
+/* --p é a porcentagem, de 0 a 100 */
+.anel {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ok) calc(var(--p) * 1%), var(--linha) 0);
+  cursor: pointer;
+  mask: radial-gradient(transparent 5px, #000 6px);
+}
+
+.anel.ok {
+  display: grid;
+  place-items: center;
+  background: var(--ok);
+  color: var(--barra);
+  font: 700 12px/1 system-ui;
+  mask: none;
+}
+
+.anel.ok::after {
+  content: '✓';
+}
+
+.anel.animar {
+  animation: pop 0.35s ease;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+
+  60% {
+    transform: scale(1.35);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- filtros ---------- */
+
+.filtros {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.filtros button {
+  position: relative;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+}
+
+/* destaque que desliza até o filtro escolhido (veja filtros.js) */
+.pilula {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.pilula.anima {
+  transition: transform 0.45s ease, width 0.45s ease;
+}
+
+/* telas com abas: favoritos e anotações */
+.com-abas .topo {
+  margin-bottom: 0;
+}
+
+.com-abas .filtros {
+  margin-right: 0;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 24px;
+  background: var(--painel);
+}
+
+.com-abas .filtros small {
+  margin-left: 8px;
+}
+
+/* ---------- listas suspensas ---------- */
+
+.painel-topicos {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 260px;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 30px #0006;
+}
+
+.painel-topicos button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.painel-topicos button:hover {
+  background: var(--linha);
+}
+
+.painel-topicos input {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* ---------- janela de confirmação ---------- */
+
+.dialogo {
+  max-width: 420px;
+  padding: 20px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--painel);
+  color: var(--fg);
+}
+
+.dialogo::backdrop {
+  background: #000a;
+}
+
+.dialogo h2 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.dialogo p {
+  overflow-wrap: anywhere;
+}
+
+.dialogo .barra {
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.dialogo form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dialogo form .barra {
+  margin-top: 18px;
+}
+
+.dialogo form .barra > * {
+  flex: none;
+}

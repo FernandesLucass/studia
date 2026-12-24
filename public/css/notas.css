@@ -1,0 +1,271 @@
+/* Anotações: o editor, as notas abaixo da aula e a tela de anotações. */
+
+/* ---------- editor ---------- */
+
+.caixa-nota {
+  margin-top: 10px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.caixa-nota:focus-within {
+  border-color: var(--fraco);
+}
+
+.editor {
+  min-height: 52px;
+  padding: 12px 14px;
+  outline: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.editor:empty::before {
+  content: attr(data-dica);
+  color: var(--fraco);
+}
+
+/* os botões de formatação só aparecem ao escrever */
+.rodape-editor {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 6px;
+}
+
+.caixa-nota:focus-within .rodape-editor {
+  display: flex;
+}
+
+.rodape-editor button {
+  padding: 2px 7px;
+  border: 0;
+  background: none;
+  color: var(--fraco);
+  font-size: 12px;
+}
+
+.rodape-editor button:hover {
+  color: var(--fg);
+}
+
+.rodape-editor button.ativo {
+  background: var(--linha);
+  color: var(--fg);
+  font-weight: 900;
+}
+
+.rodape-editor .cancelar {
+  margin-left: auto;
+}
+
+/* ---------- notas abaixo da aula ---------- */
+
+.notas {
+  margin-top: 32px;
+}
+
+.notas:empty {
+  margin: 0;
+}
+
+.nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--painel);
+}
+
+.nota .texto {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* tempo do vídeo dentro do texto, como @2:35 */
+.momento {
+  margin-right: 8px;
+  padding: 2px 8px;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.opcoes {
+  display: flex;
+  gap: 4px;
+}
+
+.opcoes button {
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--fraco);
+}
+
+.opcoes button:hover {
+  color: var(--fg);
+}
+
+.opcoes .lixeira,
+.opcoes .lixeira:hover,
+.opcoes .apagar,
+.opcoes .apagar:hover {
+  color: var(--vermelho);
+}
+
+.opcoes .apagar {
+  border: 1px solid var(--vermelho);
+  font-size: 12px;
+}
+
+/* ---------- tela de anotações: grupos ---------- */
+
+.grupo-notas {
+  margin-top: 24px;
+}
+
+.grupo-notas h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.grupo-notas h2 small {
+  font-weight: 400;
+}
+
+.grupo-notas h2 .capa {
+  flex: none;
+  width: 36px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 6px;
+  background-size: 10px 10px, auto;
+}
+
+.grupo-notas h2 .capa > * {
+  display: none;
+}
+
+.grupo-notas .capa.foto {
+  background-size: cover;
+}
+
+.grupo-notas .grade {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  margin-top: 10px;
+}
+
+/* ---------- tela de anotações: cards ---------- */
+
+.cartao-nota {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--painel);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.cartao-nota:hover {
+  border-color: var(--fraco);
+}
+
+.cartao-nota > :not(.capa) {
+  margin-inline: 8px;
+}
+
+.cartao-nota .capa {
+  position: relative;
+  min-height: 0;
+  border-radius: 11px;
+  aspect-ratio: 16 / 9;
+}
+
+.cartao-nota .capa > :not(.selo-tempo) {
+  display: none;
+}
+
+.selo-tempo {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 1px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: #000a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.selo-tempo:hover {
+  background: #000;
+}
+
+/* -webkit-line-clamp corta o texto com "…" depois dessa quantidade de linhas */
+.titulo-nota {
+  display: -webkit-box;
+  flex: none;
+  margin-top: 10px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cartao-nota .texto {
+  display: -webkit-box;
+  flex: none;
+  margin-top: 8px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.cartao-nota .momento {
+  margin-right: 2px;
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.rodape-nota {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.cartao-nota .caixa-nota {
+  cursor: auto;
+}
+
+.cartao-nota .editor {
+  max-height: 260px;
+  overflow: auto;
+}
