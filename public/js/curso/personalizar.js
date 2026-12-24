@@ -5,7 +5,6 @@ import { seletorTopico } from './topicos.js';
 import { acoesCurso } from './acoes-curso.js';
 import { vigiar, esquecerPendencias } from '../base/saida.js';
 
-const TOPICOS = ['Programação', 'Design', 'Negócios', 'Idiomas', 'Projetos & Prática'];
 const CORES = [200, 230, 265, 320, 355, 25, 150, 175]; // matizes, de 0 a 360
 const LARGURA_MAXIMA = 1280;
 
@@ -44,14 +43,6 @@ function criarCampo(rotulo, valor, aoDigitar) {
     oninput: () => aoDigitar(campo.value),
   });
   return el('label', {}, rotulo, campo);
-}
-
-// os tópicos sugeridos e os que já são usados em outros cursos, sem repetir
-function listarTopicos() {
-  const usados = [...estado.cursos.keys()]
-    .map(curso => metaDe(curso).topico)
-    .filter(Boolean);
-  return new Set([...TOPICOS, ...usados]);
 }
 
 function criarCores(aoEscolher) {
@@ -223,6 +214,9 @@ export function personalizar(app, curso, novo, voltar, editando) {
 
     info(curso).meta = meta;
     await salvar(curso);
+    if (meta.topico && !estado.topicos.includes(meta.topico)) {
+      estado.topicos.push(meta.topico); // o servidor já guardou o tópico novo junto com o curso
+    }
     esquecerPendencias();
     voltar();
   }
@@ -249,7 +243,7 @@ export function personalizar(app, curso, novo, voltar, editando) {
     previa,
     criarCampo('Título', meta.titulo, mudarTitulo),
     criarCampo('Professor', meta.professor, mudarProfessor),
-    seletorTopico(listarTopicos(), meta.topico, mudarTopico),
+    seletorTopico(estado.topicos, meta.topico || '', mudarTopico),
     el('div', { className: 'grupo' }, 'Cor da capa', criarCores(mudarCor)),
     el('label', {}, 'Ou envie uma imagem', campoImagem));
 

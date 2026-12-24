@@ -5,6 +5,7 @@ import { ajuste, ajustar } from '../base/ajustes.js';
 import { temaEscolhido, escolherTema } from '../base/tema.js';
 import { apagarTudo } from './apagar-tudo.js';
 import { botaoImportar } from './importar-copia.js';
+import { gerenciarTopicos } from './gerenciar-topicos.js';
 
 const TEMAS = [
   { tema: 'auto', nome: 'Automático', texto: 'Segue o sistema' },
@@ -417,6 +418,11 @@ export function config(app) {
     criarAparencia(),
     criarReproducao(),
     criarEstudo(),
+    criarSecao(
+      'Tópicos',
+      'Os blocos que aparecem ao editar um curso. Renomear aqui muda em todos os cursos.',
+      criarCartao(gerenciarTopicos()),
+    ),
     criarBiblioteca(sobre),
     criarSobre(sobre),
     criarApagar()));

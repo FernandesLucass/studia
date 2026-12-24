@@ -48,7 +48,7 @@ function estaDentro(pasta, arquivo) {
 function buscarBiblioteca(req, res) {
   const progresso = banco.progresso();
   const cursos = banco.cursos().map(pasta => ({ pasta, arquivos: escanear(pasta) }));
-  responderJson(res, { progresso, cursos });
+  responderJson(res, { progresso, cursos, topicos: banco.topicos() });
 }
 
 function listarPastas(req, res, url) {
@@ -136,6 +136,23 @@ async function salvarOuApagarNota(req, res) {
     banco.salvarNota(chave, nota);
   }
   responderJson(res, {});
+}
+
+// ---------- tópicos ----------
+
+// só com "nome", cria; com "novoNome", renomeia; com "apagar", apaga
+async function mudarTopicos(req, res) {
+  const { nome, novoNome, apagar } = await lerCorpo(req);
+  let erro = null;
+
+  if (apagar) {
+    banco.apagarTopico(nome);
+  } else if (novoNome !== undefined) {
+    erro = banco.renomearTopico(nome, novoNome.trim());
+  } else {
+    erro = banco.criarTopico(nome.trim());
+  }
+  responderJson(res, { erro, topicos: banco.topicos() });
 }
 
 // ---------- configurações ----------
@@ -251,6 +268,8 @@ const ROTAS = {
 
   'GET /api/notas': buscarNotas,
   'POST /api/notas': salvarOuApagarNota,
+
+  'POST /api/topicos': mudarTopicos,
 
   'GET /api/sobre': buscarSobre,
   'GET /api/copia': baixarCopia,

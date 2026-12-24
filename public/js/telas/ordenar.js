@@ -54,7 +54,7 @@ export function ordenar(cursos) {
 
 export function menuOrdem(aoMudar) {
   const rotulo = el('span', { textContent: escolhida });
-  const painel = el('div', { className: 'painel-topicos painel-ordem', hidden: true });
+  const painel = el('div', { className: 'painel-ordem', hidden: true });
 
   function escolher(nome) {
     escolhida = nome;

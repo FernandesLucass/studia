@@ -1,72 +1,96 @@
-// Lista suspensa de tópicos, com opção de criar um novo.
+// Tópicos em blocos: clicar em um escolhe, e o último bloco cria um novo.
 import { el } from '../base/util.js';
+import { emOrdem, acharTopico, TAMANHO_DO_TOPICO } from '../base/topicos.js';
 
-function nomeDoTopico(topico) {
-  return topico || 'Sem tópico';
-}
+const SEM_TOPICO = 'Sem tópico';
 
-// opcoes: Set com os tópicos; os novos são incluídos nele
-export function seletorTopico(opcoes, atual, aoEscolher) {
-  const botao = el('button', { className: 'selecao', onclick: abrirOuFechar });
-  const painel = el('div', { className: 'painel-topicos', hidden: true });
-  const campoNovo = el('input', {
-    placeholder: '+ Novo tópico (Enter)',
-    onkeydown: criarComEnter,
-  });
-
-  function abrirOuFechar() {
-    painel.hidden = !painel.hidden;
-  }
-
-  function escreverNoBotao(topico) {
-    botao.textContent = nomeDoTopico(topico) + ' ▾';
-  }
+// O tópico novo só vai para o banco quando o curso é salvo.
+export function seletorTopico(topicos, atual, aoEscolher) {
+  const blocos = el('div', { className: 'topicos' });
+  const opcoes = [...topicos];
+  let escolhido = atual;
 
   function escolher(topico) {
-    escreverNoBotao(topico);
-    painel.hidden = true;
+    escolhido = topico;
+    desenhar();
     aoEscolher(topico);
-    desenhar(topico);
   }
 
-  function criarComEnter(evento) {
-    const topico = campoNovo.value.trim();
-    if (evento.key !== 'Enter' || !topico) {
+  function criarBloco(topico) {
+    const bloco = el('button', {
+      className: 'topico',
+      textContent: topico || SEM_TOPICO,
+      onclick: () => escolher(topico),
+    });
+    bloco.setAttribute('aria-pressed', topico === escolhido);
+    return bloco;
+  }
+
+  function adicionar(nome) {
+    if (nome.toLowerCase() === SEM_TOPICO.toLowerCase()) {
+      escolher('');
       return;
     }
 
-    opcoes.add(topico);
-    campoNovo.value = '';
-    escolher(topico);
-  }
-
-  function criarOpcao(topico, marcado) {
-    const marca = topico === marcado ? '  ✓' : '';
-    return el('button', {
-      textContent: nomeDoTopico(topico) + marca,
-      onclick: () => escolher(topico),
-    });
-  }
-
-  function desenhar(marcado) {
-    // o texto vazio é a opção "Sem tópico"
-    const topicos = ['', ...opcoes];
-    const botoes = topicos.map(topico => criarOpcao(topico, marcado));
-    painel.replaceChildren(...botoes, campoNovo);
-  }
-
-  // fecha quando o foco vai para fora da lista
-  function fecharAoSair(evento) {
-    if (!evento.currentTarget.contains(evento.relatedTarget)) {
-      painel.hidden = true;
+    const existente = acharTopico(opcoes, nome);
+    if (!existente) {
+      opcoes.push(nome);
     }
+    escolher(existente || nome);
   }
 
-  escreverNoBotao(atual);
-  desenhar(atual);
+  // troca o bloco "+ Novo tópico" por um campo de texto
+  function abrirCampo(evento) {
+    let terminou = false; // tirar o campo da tela também dispara o "onblur"
 
-  return el('div', { className: 'grupo', onfocusout: fecharAoSair },
+    function terminar(nome) {
+      if (terminou) {
+        return;
+      }
+      terminou = true;
+
+      if (nome) {
+        adicionar(nome);
+      } else {
+        desenhar();
+      }
+    }
+
+    function usarTecla(tecla) {
+      if (tecla.key === 'Enter' && !tecla.isComposing) {
+        tecla.preventDefault();
+        terminar(campo.value.trim());
+      }
+      if (tecla.key === 'Escape') {
+        terminar('');
+      }
+    }
+
+    const campo = el('input', {
+      className: 'topico-novo',
+      placeholder: 'Nome do tópico',
+      ariaLabel: 'Nome do tópico novo',
+      maxLength: TAMANHO_DO_TOPICO,
+      onkeydown: usarTecla,
+      onblur: () => terminar(campo.value.trim()),
+    });
+    evento.currentTarget.replaceWith(campo);
+    campo.focus();
+  }
+
+  function desenhar() {
+    // o texto vazio é a opção "Sem tópico"
+    const nomes = ['', ...emOrdem(opcoes)];
+    const blocoNovo = el('button', {
+      className: 'topico criar',
+      textContent: '+ Novo tópico',
+      onclick: abrirCampo,
+    });
+    blocos.replaceChildren(...nomes.map(criarBloco), blocoNovo);
+  }
+
+  desenhar();
+  return el('div', { className: 'grupo' },
     'Tópico',
-    botao,
-    painel);
+    blocos);
 }

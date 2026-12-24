@@ -3,8 +3,13 @@ const fs = require('fs');
 const { DatabaseSync } = require('node:sqlite');
 const { TABELAS, db, buscarUm, buscarTodos, executar, emTransacao } = require('./conexao');
 const { CAPAS, capaPorId } = require('./capas');
+const { guardarSugeridos, guardarUsados } = require('./topicos');
 
 const NAO_E_COPIA = 'Este arquivo não é uma cópia do Studia.';
+
+// tabelas criadas depois: as cópias mais antigas não têm, e mesmo assim precisam funcionar
+const TABELAS_NOVAS = ['topicos'];
+const TABELAS_OBRIGATORIAS = TABELAS.filter(tabela => !TABELAS_NOVAS.includes(tabela));
 
 // ---------- fazer a cópia ----------
 
@@ -42,7 +47,7 @@ function conferirCopia(copia) {
 
   const tabelas = copia.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
   const nomes = tabelas.map(tabela => tabela.name);
-  if (!TABELAS.every(tabela => nomes.includes(tabela))) {
+  if (!TABELAS_OBRIGATORIAS.every(tabela => nomes.includes(tabela))) {
     return NAO_E_COPIA;
   }
 
@@ -90,6 +95,17 @@ function substituirTabela(tabela) {
     FROM copia.${tabela}`);
 }
 
+function substituirTopicos() {
+  const copiaTemTopicos = nomesDasColunas('copia', 'topicos').length > 0;
+  if (copiaTemTopicos) {
+    substituirTabela('topicos');
+  } else {
+    db.exec('DELETE FROM main.topicos');
+    guardarSugeridos();
+  }
+  guardarUsados();
+}
+
 // Map de id do curso -> imagem, ou null se a cópia não tiver a tabela de capas
 function lerImagensDaCopia() {
   const temTabelaDeCapas = nomesDasColunas('copia', 'capas').length > 0;
@@ -125,9 +141,10 @@ function substituirDados() {
   const cursosAntigos = buscarTodos('SELECT id, caminho FROM cursos');
   const caminhosAntigos = new Map(cursosAntigos.map(curso => [curso.id, curso.caminho]));
 
-  for (const tabela of TABELAS) {
+  for (const tabela of TABELAS_OBRIGATORIAS) {
     substituirTabela(tabela);
   }
+  substituirTopicos(); // depois dos cursos, para incluir os tópicos que eles usam
 
   const imagens = lerImagensDaCopia();
   limparCapasSemImagem(imagens, caminhosAntigos);
@@ -168,6 +185,7 @@ function apagarTudo() {
     for (const tabela of TABELAS) {
       db.exec(`DELETE FROM ${tabela}`);
     }
+    guardarSugeridos(); // volta a ser como um app recém-instalado
   });
   db.exec('VACUUM'); // tira os dados do arquivo de verdade
 }

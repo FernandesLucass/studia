@@ -180,6 +180,46 @@
   text-align: right;
 }
 
+/* ---------- tópicos ---------- */
+
+.lista-topicos > div {
+  border-top: 1px solid var(--linha);
+}
+
+.topico-linha {
+  min-height: 54px;
+}
+
+.topico-linha .opcoes button {
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+}
+
+.topico-linha .opcoes button:hover {
+  background: var(--card);
+}
+
+.topico-formulario {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topico-formulario input {
+  flex: 1;
+  min-width: 160px;
+}
+
+/* a mensagem de erro ocupa uma linha só dela, abaixo do campo */
+.topico-erro {
+  flex-basis: 100%;
+  color: var(--vermelho);
+}
+
+.topico-erro:empty {
+  display: none;
+}
+
 /* ---------- totais da biblioteca ---------- */
 
 .totais {

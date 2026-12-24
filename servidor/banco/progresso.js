@@ -2,6 +2,7 @@
 const path = require('path');
 const { buscarTodos, executar } = require('./conexao');
 const { curso, localizar } = require('./cursos');
+const { guardarTopico } = require('./topicos');
 
 const COR_PADRAO = 200;
 
@@ -21,6 +22,11 @@ function salvarPersonalizacao(cursoId, meta) {
     meta.capa || null,
     cursoId,
   );
+
+  // o tópico pode ter sido criado agora, na tela do curso
+  if (meta.topico) {
+    guardarTopico(meta.topico);
+  }
 }
 
 function salvarCurso(cursoId, valor) {

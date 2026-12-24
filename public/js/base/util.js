@@ -2,7 +2,8 @@
 const DIA_EM_MS = 24 * 60 * 60 * 1000;
 
 // cursos: Map de pasta do curso → lista de arquivos · progresso: dados salvos de cada caminho
-export const estado = { cursos: new Map(), progresso: {} };
+// topicos: nomes dos tópicos que podem ser escolhidos
+export const estado = { cursos: new Map(), progresso: {}, topicos: [] };
 
 // ---------- montagem das telas ----------
 
@@ -99,9 +100,10 @@ function compararNomes(nomeA, nomeB) {
 // busca os cursos e o progresso e guarda em "estado"
 export async function carregar() {
   const resposta = await fetch('/api/biblioteca');
-  const { cursos, progresso } = await resposta.json();
+  const { cursos, progresso, topicos } = await resposta.json();
 
   estado.progresso = progresso;
+  estado.topicos = topicos;
   estado.cursos = new Map(
     cursos.map(curso => [curso.pasta, curso.arquivos.sort(compararNomes)]),
   );

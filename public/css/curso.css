@@ -79,8 +79,7 @@
   margin-top: 8px;
 }
 
-.form-curso input,
-.selecao {
+.form-curso input {
   padding: 5px 10px;
 }
 
@@ -88,13 +87,47 @@
   max-width: 100%;
 }
 
-.grupo {
-  position: relative;
+/* ---------- tópicos em blocos ---------- */
+
+.topicos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.selecao {
-  text-align: left;
+.topico {
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
+
+.topico:hover {
+  border-color: var(--fraco);
+}
+
+.topico[aria-pressed='true'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--barra);
+  font-weight: 600;
+}
+
+.topico.criar {
+  border-style: dashed;
+  background: none;
+  color: var(--fraco);
+}
+
+.topicos .topico-novo {
+  width: 170px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+/* ---------- cor e imagem da capa ---------- */
 
 .cores {
   display: flex;

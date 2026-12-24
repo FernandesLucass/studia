@@ -4,12 +4,13 @@ const { DatabaseSync } = require('node:sqlite');
 
 const RAIZ = path.join(__dirname, '..', '..');
 const ARQUIVO = path.join(RAIZ, 'studia.db');
-const TABELAS = ['cursos', 'aulas', 'notas', 'duracoes', 'estudo'];
+const TABELAS = ['cursos', 'aulas', 'notas', 'duracoes', 'estudo', 'topicos'];
 
 const db = new DatabaseSync(ARQUIVO);
 
 // O SQLite guarda no banco o texto de cada CREATE TABLE do jeito que está escrito,
 // por isso as quebras de linha daqui não devem ser mudadas.
+// A tabela topicos é criada em topicos.js, porque já nasce com alguns nomes.
 db.exec(`
 CREATE TABLE IF NOT EXISTS cursos(id INTEGER PRIMARY KEY, caminho TEXT UNIQUE NOT NULL, ativo INTEGER DEFAULT 1,
   favorito INTEGER DEFAULT 0, titulo TEXT, professor TEXT, topico TEXT, cor INTEGER, capa INTEGER);

@@ -8,8 +8,10 @@ const notas = require('./banco/notas');
 const capas = require('./banco/capas');
 const duracoes = require('./banco/duracoes');
 const manutencao = require('./banco/manutencao');
+const topicos = require('./banco/topicos');
 const { importarNaPrimeiraVez } = require('./banco/importacao');
 
+topicos.prepararTopicos(); // antes da importação, que já pode trazer cursos com tópico
 importarNaPrimeiraVez();
 
 module.exports = {
@@ -32,6 +34,11 @@ module.exports = {
   todas: notas.todas,
   salvarNota: notas.salvarNota,
   apagarNota: notas.apagarNota,
+
+  topicos: topicos.topicos,
+  criarTopico: topicos.criarTopico,
+  renomearTopico: topicos.renomearTopico,
+  apagarTopico: topicos.apagarTopico,
 
   arquivoCapa: capas.arquivoCapa,
 
