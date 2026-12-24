@@ -2,8 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile } = require('child_process');
 const { DADOS } = require('./pastas');
+const { rodar } = require('./programas');
 
 const CACHE = path.join(DADOS, 'cache');
 
@@ -33,7 +33,7 @@ function converter(origem, destino) {
   ];
 
   return new Promise((resolver, rejeitar) => {
-    execFile('ffmpeg', argumentos, { maxBuffer: 1e7 }, erro => {
+    rodar('ffmpeg', argumentos, erro => {
       if (erro) {
         rejeitar(erro);
         return;

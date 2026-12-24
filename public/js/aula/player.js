@@ -6,6 +6,7 @@ import { acoes } from './acoes.js';
 import { somarEstudo } from '../base/estudo.js';
 import { ajuste, ajustar } from '../base/ajustes.js';
 import { contagem } from './proxima.js';
+import { vigiarDemora } from './demora.js';
 
 const INTERVALO_PARA_SALVAR = 5000; // em milissegundos
 
@@ -20,9 +21,10 @@ export function soltarVideo() {
     return;
   }
 
-  const { video, guardar, cancelarContagem } = aberto;
+  const { video, guardar, cancelarContagem, pararDeVigiar } = aberto;
   aberto = null;
   cancelarContagem();
+  pararDeVigiar();
 
   // sem os eventos, esvaziar o vídeo não altera o progresso nem mostra erro
   video.ontimeupdate = null;
@@ -134,7 +136,8 @@ function ligarVideo({ video, chave, aula, momento, tocar, quadro, rodape, mudou,
     pararContagem = null;
   }
 
-  aberto = { video, guardar, cancelarContagem };
+  const pararDeVigiar = vigiarDemora(video, chave, quadro);
+  aberto = { video, guardar, cancelarContagem, pararDeVigiar };
 
   video.playsInline = true;
   video.disableRemotePlayback = true;
@@ -170,7 +173,11 @@ function ligarVideo({ video, chave, aula, momento, tocar, quadro, rodape, mudou,
   };
 
   video.onerror = () => {
-    rodape.after(el('p', { textContent: 'O navegador não abriu este formato.' }));
+    const leituraFalhou = video.error.code === MediaError.MEDIA_ERR_NETWORK;
+    const texto = leituraFalhou
+      ? 'A leitura do vídeo parou no meio. Confira se o disco do curso está bem conectado.'
+      : 'Não consegui abrir este vídeo. O formato pode não ser aceito, ou o arquivo não foi lido.';
+    rodape.after(el('p', { textContent: texto }));
   };
 }
 

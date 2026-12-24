@@ -65,6 +65,15 @@ video-neutral-skin {
   margin-inline: auto;
 }
 
+/* aparece quando o vídeo demora para carregar */
+.aviso-demora {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--card);
+}
+
 /* ---------- nome da aula e botões ---------- */
 
 .rodape-aula {
