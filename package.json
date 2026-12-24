@@ -4,7 +4,15 @@
   "description": "Player local de cursos",
   "license": "MIT",
   "private": true,
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=22.13" }
+  "main": "electron/principal.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron ."
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
 }

@@ -26,8 +26,24 @@ const COMANDOS = {
 
 const CODIGO_CANCELADO = 1;
 
-// devolve { pasta } (null se a pessoa cancelou) ou { indisponivel: true }
-function escolherPasta() {
+// função que abre outra janela de escolher pasta; o Electron usa a dele
+let outraJanela = null;
+
+// abrir(): promessa com o caminho da pasta, ou null se a pessoa cancelou
+function usarOutraJanela(abrir) {
+  outraJanela = abrir;
+}
+
+// promessa com { pasta } (null se a pessoa cancelou) ou { indisponivel: true }
+async function escolherPasta() {
+  if (outraJanela) {
+    const pasta = await outraJanela();
+    return { pasta: pasta ? comBarras(pasta) : null };
+  }
+  return abrirJanelaDoSistema();
+}
+
+function abrirJanelaDoSistema() {
   return new Promise(resolver => {
     const comando = COMANDOS[process.platform];
     if (!comando) {
@@ -48,4 +64,4 @@ function escolherPasta() {
   });
 }
 
-module.exports = { escolherPasta };
+module.exports = { escolherPasta, usarOutraJanela };

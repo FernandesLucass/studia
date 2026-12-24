@@ -13,3 +13,7 @@ studia.db-*
 # arquivos do Claude Code: ficam só no computador
 .claude/
 CLAUDE.md
+
+# usados para criar o app com janela própria
+node_modules/
+janela/

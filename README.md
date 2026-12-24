@@ -4,7 +4,9 @@ Player local de cursos.
 
 Requisitos: Node.js e FFmpeg.
 
-Rodar: `node server.js` e abrir http://localhost:3000
+Rodar no navegador: `node server.js` e abrir http://localhost:3000
+
+Rodar em uma janela própria: `npm install`, `npx install-electron` e `npm run app`
 
 ## Onde ficam os dados
 

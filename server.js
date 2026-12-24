@@ -1,9 +1,9 @@
 // Ponto de partida: liga o servidor.
+// "node server.js" usa o Studia no navegador; electron/principal.js usa em uma janela própria.
 const http = require('http');
 const atender = require('./servidor/rotas');
 
 const PORTA = 3000;
-const HOSTS_PERMITIDOS = [`localhost:${PORTA}`, `127.0.0.1:${PORTA}`];
 
 function tratarErro(erro, res) {
   console.error(erro);
@@ -13,8 +13,14 @@ function tratarErro(erro, res) {
   res.end();
 }
 
+// só atende quem chamou por localhost, para outros sites não conseguirem usar o servidor
+function veioDoComputador(req) {
+  const porta = req.socket.localPort;
+  return [`localhost:${porta}`, `127.0.0.1:${porta}`].includes(req.headers.host);
+}
+
 function receberPedido(req, res) {
-  if (!HOSTS_PERMITIDOS.includes(req.headers.host)) {
+  if (!veioDoComputador(req)) {
     res.writeHead(403).end();
     return;
   }
@@ -22,8 +28,32 @@ function receberPedido(req, res) {
   atender(req, res).catch(erro => tratarErro(erro, res));
 }
 
-const servidor = http.createServer(receberPedido);
+// Promessa com a porta usada. Com a porta 0, o sistema escolhe uma que esteja livre.
+function ligar(porta) {
+  const servidor = http.createServer(receberPedido);
 
-servidor.listen(PORTA, '127.0.0.1', () => {
-  console.log(`Abra http://localhost:${PORTA}`);
-});
+  return new Promise((resolver, rejeitar) => {
+    servidor.once('error', rejeitar);
+    servidor.listen(porta, '127.0.0.1', () => resolver(servidor.address().port));
+  });
+}
+
+async function ligarNoTerminal() {
+  try {
+    const porta = await ligar(PORTA);
+    console.log(`Abra http://localhost:${porta}`);
+  } catch (erro) {
+    if (erro.code !== 'EADDRINUSE') {
+      throw erro;
+    }
+    console.error(`A porta ${PORTA} já está em uso. O Studia já está ligado em outro terminal?`);
+    process.exitCode = 1;
+  }
+}
+
+// falso quando este arquivo é carregado pelo Electron
+if (require.main === module) {
+  ligarNoTerminal();
+}
+
+module.exports = { ligar };
