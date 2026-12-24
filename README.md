@@ -2,11 +2,26 @@
 
 Player local de cursos.
 
-Requisitos: Node.js e FFmpeg.
+## Instalar
 
-Rodar no navegador: `node server.js` e abrir http://localhost:3000
+Baixe o instalador na página de
+[versões](https://github.com/FernandesLucass/studia/releases/latest).
 
-Rodar em uma janela própria: `npm install`, `npx install-electron` e `npm run app`
+**Ubuntu:** abra o terminal na pasta em que o arquivo foi baixado e rode:
+
+```bash
+sudo apt install ./studia-0.9.0-linux-amd64.deb
+```
+
+**Windows:** abra o `studia-0.9.0-windows-x64.exe`. Se aparecer "O Windows protegeu o computador",
+clique em "Mais informações" e em "Executar assim mesmo".
+
+## Rodar pelo código
+
+Para quem quer mexer no projeto. Requisitos: Node.js 22.13 ou mais novo e FFmpeg.
+
+- No navegador: `node server.js` e abrir http://localhost:3000
+- Em uma janela própria: `npm install`, `npx install-electron` e `npm run app`
 
 ## Gerar o instalador
 
