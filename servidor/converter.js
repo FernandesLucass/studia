@@ -3,8 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
+const { DADOS } = require('./pastas');
 
-const CACHE = path.join(__dirname, '..', 'cache');
+const CACHE = path.join(DADOS, 'cache');
 
 // destino -> promessa da conversão, para não converter o mesmo vídeo duas vezes ao mesmo tempo
 const emAndamento = new Map();

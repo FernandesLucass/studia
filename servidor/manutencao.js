@@ -5,9 +5,9 @@ const path = require('path');
 const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 const banco = require('./banco');
+const { DADOS } = require('./pastas');
 const { version } = require('../package.json');
 
-const RAIZ = path.join(__dirname, '..');
 const TAMANHO_MAXIMO = 300 * 1024 * 1024; // 300 MB
 
 function sobre() {
@@ -41,7 +41,7 @@ function mostrarNoLinux() {
 
   // se não der para selecionar o arquivo, abre só a pasta
   abrirPrograma('gdbus', argumentos, () => {
-    abrirPrograma('xdg-open', [RAIZ], avisarFalha);
+    abrirPrograma('xdg-open', [DADOS], avisarFalha);
   });
 }
 
@@ -133,7 +133,7 @@ async function restaurar(req) {
 
 // apaga da pasta só os arquivos com nome no formato que o app cria
 function limparPasta(nomeDaPasta, formatoDoNome) {
-  const pasta = path.join(RAIZ, nomeDaPasta);
+  const pasta = path.join(DADOS, nomeDaPasta);
   if (!fs.existsSync(pasta)) {
     return;
   }

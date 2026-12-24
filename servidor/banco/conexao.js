@@ -1,9 +1,9 @@
 // Abre o studia.db, cria as tabelas e oferece as funções básicas de consulta.
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
+const { DADOS } = require('../pastas');
 
-const RAIZ = path.join(__dirname, '..', '..');
-const ARQUIVO = path.join(RAIZ, 'studia.db');
+const ARQUIVO = path.join(DADOS, 'studia.db');
 const TABELAS = ['cursos', 'aulas', 'notas', 'duracoes', 'estudo', 'topicos'];
 
 const db = new DatabaseSync(ARQUIVO);
@@ -56,4 +56,4 @@ function emTransacao(fazer) {
   }
 }
 
-module.exports = { RAIZ, ARQUIVO, TABELAS, db, buscarUm, buscarTodos, executar, emTransacao };
+module.exports = { ARQUIVO, TABELAS, db, buscarUm, buscarTodos, executar, emTransacao };

@@ -1,9 +1,9 @@
 // Onde fica a imagem da capa de cada curso.
 const path = require('path');
-const { RAIZ } = require('./conexao');
+const { DADOS } = require('../pastas');
 const { curso } = require('./cursos');
 
-const CAPAS = path.join(RAIZ, 'capas');
+const CAPAS = path.join(DADOS, 'capas');
 
 function capaPorId(cursoId) {
   return path.join(CAPAS, cursoId + '.jpg');

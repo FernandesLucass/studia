@@ -2,7 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { RAIZ, db, buscarUm, executar, emTransacao } = require('./conexao');
+const { DADOS } = require('../pastas');
+const { db, buscarUm, executar, emTransacao } = require('./conexao');
 const { adicionar, localizar } = require('./cursos');
 const { salvarProgresso } = require('./progresso');
 const { gravarDuracao } = require('./duracoes');
@@ -10,7 +11,7 @@ const { CAPAS, arquivoCapa } = require('./capas');
 
 // devolve null se o arquivo não existir
 function lerJson(nome) {
-  const arquivo = path.join(RAIZ, nome);
+  const arquivo = path.join(DADOS, nome);
   if (!fs.existsSync(arquivo)) {
     return null;
   }
