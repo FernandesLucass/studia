@@ -10,10 +10,10 @@ Baixe o instalador na página de
 **Ubuntu:** abra o terminal na pasta em que o arquivo foi baixado e rode:
 
 ```bash
-sudo apt install ./studia-0.9.0-linux-amd64.deb
+sudo apt install ./studia-0.10.0-linux-amd64.deb
 ```
 
-**Windows:** abra o `studia-0.9.0-windows-x64.exe`. Se aparecer "O Windows protegeu o computador",
+**Windows:** abra o `studia-0.10.0-windows-x64.exe`. Se aparecer "O Windows protegeu o computador",
 clique em "Mais informações" e em "Executar assim mesmo".
 
 ## Rodar pelo código
