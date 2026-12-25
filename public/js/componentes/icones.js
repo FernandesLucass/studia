@@ -1,5 +1,5 @@
 // Ícones do app: cada nome tem o desenho (SVG) correspondente.
-import { el } from '../base/util.js';
+import { el, tipo } from '../base/util.js';
 
 const DESENHOS = {
   // menu e telas
@@ -17,6 +17,8 @@ const DESENHOS = {
   video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
   imagem: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5 19l6-6 3 3 3-3 4 4"/>',
   pdf: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/>',
+  arquivo: '<path d="M6 3h8l5 5v13H6zM14 3v5h5"/>',
+  compactado: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M10 6h1M10 9h1M10 12h1M9 15h3v3H9z"/>',
 
   // marcações
   favorito: '<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -51,6 +53,23 @@ export function icone(nome) {
     className: 'icone ' + nome,
     innerHTML: `<svg viewBox="0 0 24 24">${DESENHOS[nome]}</svg>`,
   });
+}
+
+export function iconeDaAula(chave) {
+  const tag = tipo(chave)[1];
+  if (tag === 'iframe') {
+    return icone('pdf');
+  }
+  if (tag === 'img') {
+    return icone('imagem');
+  }
+  return icone('video');
+}
+
+// ícone de um arquivo que o Studia não abre
+export function iconeDoOutro(arquivo) {
+  const ehCompactado = /\.(zip|rar|7z|tar|gz|bz2|xz|zst)$/i.test(arquivo);
+  return icone(ehCompactado ? 'compactado' : 'arquivo');
 }
 
 // o "pulinho" ao marcar algo

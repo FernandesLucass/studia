@@ -1,6 +1,8 @@
 // Menu lateral: pastas e aulas, iguais às do disco.
-import { el, estado, nomeDe, feitos, tipo, info, salvar } from '../base/util.js';
-import { icone, pular } from '../componentes/icones.js';
+import {
+  el, estado, nomeDe, feitos, info, salvar, compararNomes,
+} from '../base/util.js';
+import { icone, iconeDaAula, iconeDoOutro, pular } from '../componentes/icones.js';
 import { aoSair } from '../base/saida.js';
 
 // 4500 segundos viram "1h 15m"
@@ -16,17 +18,6 @@ function formatarTempo(segundos) {
   return `${Math.floor(minutos / 60)}h ${minutos % 60}m`;
 }
 
-function iconeDaAula(chave) {
-  const tag = tipo(chave)[1];
-  if (tag === 'iframe') {
-    return icone('pdf');
-  }
-  if (tag === 'img') {
-    return icone('imagem');
-  }
-  return icone('video');
-}
-
 // quanto da aula já foi assistido, de 0 a 100
 function porcentagemDaAula(aula) {
   if (aula?.visto) {
@@ -38,8 +29,11 @@ function porcentagemDaAula(aula) {
   return 0;
 }
 
-// devolve { nav, marcar }: o menu e a função que atualiza as marcações dele
-export function arvore(curso, lista, atual, abrir) {
+// Devolve o menu (nav), a função que atualiza as marcações dele (marcar) e a que diz quais
+// pastas estão abertas (pastasAbertas).
+// abertas: caminhos das pastas que já começam abertas
+export function arvore(curso, lista, atual, abrir, abertas = []) {
+  const outros = estado.outros.get(curso);
   const nav = el('nav');
   const pastas = new Map(); // caminho da pasta → elemento <details>
   const atualizacoes = []; // uma função para cada parte do menu que muda
@@ -79,6 +73,7 @@ export function arvore(curso, lista, atual, abrir) {
 
   function criarPasta(nome, caminho) {
     const aulasDaPasta = lista.filter(chave => chave.startsWith(caminho + '/'));
+    const outrosDaPasta = outros.filter(arquivo => arquivo.startsWith(caminho + '/'));
     const resumo = el('small');
     const titulo = el('summary', {},
       icone('pasta'),
@@ -86,7 +81,14 @@ export function arvore(curso, lista, atual, abrir) {
       el('span', { className: 'nome' }, nome, resumo));
 
     // já começa aberta se a aula atual está dentro dela
-    const pasta = el('details', { open: atual.startsWith(caminho + '/') }, titulo);
+    const temAulaAtual = atual.startsWith(caminho + '/');
+    const pasta = el('details', { open: temAulaAtual || abertas.includes(caminho) }, titulo);
+
+    // só tem arquivos que não abrem: não há o que marcar como visto
+    if (!aulasDaPasta.length) {
+      resumo.textContent = `Nenhuma aula · arquivos: ${outrosDaPasta.length}`;
+      return pasta;
+    }
 
     atualizacoes.push(() => {
       const vistas = feitos(aulasDaPasta);
@@ -98,9 +100,9 @@ export function arvore(curso, lista, atual, abrir) {
     return pasta;
   }
 
-  // devolve o elemento onde a aula deve ficar, criando as pastas que faltarem
-  function pastaDaAula(chave) {
-    const nomes = chave.slice(curso.length + 1).split('/').slice(0, -1);
+  // devolve o elemento onde o arquivo deve ficar, criando as pastas que faltarem
+  function pastaDoArquivo(arquivo) {
+    const nomes = arquivo.slice(curso.length + 1).split('/').slice(0, -1);
     let pai = nav;
     let caminho = curso;
 
@@ -176,10 +178,25 @@ export function arvore(curso, lista, atual, abrir) {
     return botao;
   }
 
+  // aparece só para a pessoa saber que o arquivo existe
+  function criarOutro(arquivo) {
+    const linha = el('div', { className: 'nao-abre' },
+      iconeDoOutro(arquivo),
+      el('span', { className: 'nome', textContent: nomeDe(arquivo) }));
+    linha.title = 'O Studia não abre este tipo de arquivo';
+    return linha;
+  }
+
+  function pastasAbertas() {
+    return [...pastas.keys()].filter(caminho => pastas.get(caminho).open);
+  }
+
   nav.append(criarResumo());
-  for (const chave of lista) {
-    const pai = pastaDaAula(chave);
-    pai.append(criarAula(chave));
+
+  const aulas = new Set(lista);
+  for (const arquivo of [...lista, ...outros].sort(compararNomes)) {
+    const pai = pastaDoArquivo(arquivo);
+    pai.append(aulas.has(arquivo) ? criarAula(arquivo) : criarOutro(arquivo));
   }
 
   fetch('/api/duracoes?p=' + encodeURIComponent(curso))
@@ -190,5 +207,5 @@ export function arvore(curso, lista, atual, abrir) {
     })
     .catch(erro => console.warn('Sem durações', erro));
 
-  return { nav, marcar };
+  return { nav, marcar, pastasAbertas };
 }

@@ -24,22 +24,29 @@ const TIPOS = {
 };
 const TIPO_DESCONHECIDO = 'application/octet-stream';
 
+// os que o Studia sabe abrir
 const MIDIA = /\.(mp4|m4v|mov|webm|mkv|ts|avi|wmv|flv|mp3|m4a|pdf|png|jpe?g|gif|webp)$/i;
+
+// o Windows cria estes sozinho dentro das pastas
+const ARQUIVOS_DO_SISTEMA = /^(thumbs\.db|desktop\.ini)$/i;
+
+// cursos de programação têm milhares de arquivos nesta pasta, e nenhum é aula
+const PASTA_IGNORADA = 'node_modules';
 
 // ---------- pastas ----------
 
-// itens de uma pasta, sem os ocultos
+// itens de uma pasta, sem os ocultos e sem a node_modules
 function listar(pasta) {
   try {
     const itens = fs.readdirSync(pasta, { withFileTypes: true });
-    return itens.filter(item => !item.name.startsWith('.'));
+    return itens.filter(item => !item.name.startsWith('.') && item.name !== PASTA_IGNORADA);
   } catch (erro) {
     console.warn('Não consegui ler', pasta, erro.code);
     return [];
   }
 }
 
-// caminhos de todos os arquivos de mídia da pasta e das subpastas
+// caminhos de todos os arquivos da pasta e das subpastas
 function escanear(pasta) {
   return listar(pasta).flatMap(item => {
     const caminho = comBarras(path.join(pasta, item.name));
@@ -47,11 +54,25 @@ function escanear(pasta) {
     if (item.isDirectory()) {
       return escanear(caminho);
     }
-    if (MIDIA.test(item.name)) {
-      return [caminho];
+    if (ARQUIVOS_DO_SISTEMA.test(item.name)) {
+      return [];
     }
-    return [];
+    return [caminho];
   });
+}
+
+// O conteúdo de um curso:
+//   arquivos: os que abrem no Studia, em todas as pastas
+//   outros: os que não abrem, como .zip
+//   pastas: só as que estão na raiz do curso, mesmo as vazias
+function lerCurso(pasta) {
+  const todos = escanear(pasta);
+
+  return {
+    arquivos: todos.filter(arquivo => MIDIA.test(arquivo)),
+    outros: todos.filter(arquivo => !MIDIA.test(arquivo)),
+    pastas: subpastas(pasta),
+  };
 }
 
 function subpastas(pasta) {
@@ -135,4 +156,4 @@ function enviar(req, res, arquivo) {
   });
 }
 
-module.exports = { escanear, subpastas, enviar };
+module.exports = { lerCurso, subpastas, enviar };

@@ -40,6 +40,11 @@ export function duracoes(curso) {
   return duracoesGuardadas.get(curso);
 }
 
+// para usar quando os arquivos do curso mudam
+export function esquecerDuracoes(curso) {
+  duracoesGuardadas.delete(curso);
+}
+
 // segundos em texto: "45min" ou "2h 5min"
 export function horas(segundos) {
   const minutos = Math.round(segundos / 60);

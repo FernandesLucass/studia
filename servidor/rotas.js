@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const banco = require('./banco');
 const manutencao = require('./manutencao');
-const { escanear, subpastas, enviar } = require('./arquivos');
+const { lerCurso, subpastas, enviar } = require('./arquivos');
 const { paraMp4 } = require('./converter');
 const { duracoes } = require('./duracoes');
 const { procurarAtualizacao } = require('./atualizacoes');
@@ -49,8 +49,21 @@ function estaDentro(pasta, arquivo) {
 
 function buscarBiblioteca(req, res) {
   const progresso = banco.progresso();
-  const cursos = banco.cursos().map(pasta => ({ pasta, arquivos: escanear(pasta) }));
+  const cursos = banco.cursos().map(pasta => ({ pasta, ...lerCurso(pasta) }));
   responderJson(res, { progresso, cursos, topicos: banco.topicos() });
+}
+
+// relê a pasta de um curso só, sem mexer no progresso
+function buscarArquivos(req, res, url) {
+  const pasta = url.searchParams.get('p');
+  if (!banco.cursos().includes(pasta)) {
+    negar(res);
+    return;
+  }
+
+  // dá erro se o disco foi desconectado; sem isto, o curso pareceria vazio
+  fs.readdirSync(pasta);
+  responderJson(res, lerCurso(pasta));
 }
 
 function listarPastas(req, res, url) {
@@ -96,7 +109,7 @@ async function buscarDuracoes(req, res, url) {
     return;
   }
 
-  responderJson(res, await duracoes(escanear(pasta)));
+  responderJson(res, await duracoes(lerCurso(pasta).arquivos));
 }
 
 // ---------- progresso e histórico de estudo ----------
@@ -262,6 +275,7 @@ function enviarArquivoPublico(req, res, url) {
 
 const ROTAS = {
   'GET /api/biblioteca': buscarBiblioteca,
+  'GET /api/arquivos': buscarArquivos,
   'GET /api/pastas': listarPastas,
   'POST /api/escolher-pasta': abrirSeletorDePasta,
   'POST /api/cursos': adicionarOuRemoverCurso,

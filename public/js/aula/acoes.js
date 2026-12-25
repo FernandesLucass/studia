@@ -22,8 +22,12 @@ export function irPara(chave) {
 
 export function acoes(chave, mudou) {
   const aula = info(chave);
-  const lista = [...estado.cursos.values()].find(aulas => aulas.includes(chave));
-  const proximo = lista[lista.indexOf(chave) + 1];
+
+  // procura na hora, porque a lista muda quando as pastas do curso são atualizadas
+  function proximaAula() {
+    const lista = [...estado.cursos.values()].find(aulas => aulas.includes(chave));
+    return lista?.[lista.indexOf(chave) + 1];
+  }
 
   function favoritar() {
     aula.fav = !aula.fav;
@@ -50,8 +54,7 @@ export function acoes(chave, mudou) {
   const seguir = el('button', {
     className: 'seguir',
     textContent: 'Próxima lição ›',
-    disabled: !proximo,
-    onclick: () => irPara(proximo),
+    onclick: () => irPara(proximaAula()),
   });
 
   function atualizar() {
@@ -59,6 +62,7 @@ export function acoes(chave, mudou) {
     anel.classList.toggle('ok', Boolean(aula.visto));
     anel.style.setProperty('--p', aula.visto ? 100 : 0);
     textoVisto.textContent = aula.visto ? 'Visto' : 'Marcar como visto';
+    seguir.disabled = !proximaAula();
   }
 
   atualizar();

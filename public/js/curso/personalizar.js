@@ -1,5 +1,8 @@
 // Tela de importar e editar curso.
-import { el, estado, info, nomeDe, salvar, enviar, carregar } from '../base/util.js';
+import {
+  el, estado, info, nomeDe, salvar, enviar, carregar, compararNomes,
+} from '../base/util.js';
+import { icone, iconeDaAula, iconeDoOutro } from '../componentes/icones.js';
 import { capa, duracoes, horas, metaDe } from '../base/meta.js';
 import { seletorTopico } from './topicos.js';
 import { ajustarImagem, TAMANHO_IDEAL } from './ajustar-imagem.js';
@@ -61,50 +64,104 @@ function somar(arquivos, tempos) {
   return arquivos.reduce((soma, chave) => soma + (tempos[chave] || 0), 0);
 }
 
-// Map de pasta principal → arquivos dela
-function agruparPorPasta(curso, lista) {
-  const grupos = new Map();
+// tudo o que está na raiz do curso: { nome, ehPasta, aulas, outros }
+function listarRaiz(curso, lista) {
+  const outros = estado.outros.get(curso);
 
-  for (const chave of lista) {
-    const partes = chave.slice(curso.length + 1).split('/');
-    const nome = partes.length > 1 ? partes[0] : 'Arquivos soltos';
-    const arquivos = grupos.get(nome) || [];
-    grupos.set(nome, [...arquivos, chave]);
+  const pastas = estado.pastas.get(curso).map(nome => {
+    const comeco = `${curso}/${nome}/`;
+    return {
+      nome,
+      ehPasta: true,
+      aulas: lista.filter(chave => chave.startsWith(comeco)),
+      outros: outros.filter(arquivo => arquivo.startsWith(comeco)),
+    };
+  });
+
+  function estaNaRaiz(arquivo) {
+    return !arquivo.slice(curso.length + 1).includes('/');
   }
-  return grupos;
+
+  const aulasSoltas = lista
+    .filter(estaNaRaiz)
+    .map(chave => ({ nome: nomeDe(chave), aulas: [chave], outros: [] }));
+  const outrosSoltos = outros
+    .filter(estaNaRaiz)
+    .map(arquivo => ({ nome: nomeDe(arquivo), aulas: [], outros: [arquivo] }));
+
+  return [...pastas, ...aulasSoltas, ...outrosSoltos]
+    .sort((itemA, itemB) => compararNomes(itemA.nome, itemB.nome));
 }
 
-function criarLinhaDaPasta(curso, nome, arquivos) {
-  const resumo = el('small', { textContent: `${arquivos.length} arquivos` });
+function iconeDoItem(item) {
+  if (item.ehPasta) {
+    return icone('pasta');
+  }
+  if (item.aulas.length) {
+    return iconeDaAula(item.nome);
+  }
+  return iconeDoOutro(item.nome);
+}
+
+function contarArquivos(quantidade) {
+  return quantidade === 1 ? '1 arquivo' : `${quantidade} arquivos`;
+}
+
+function descreverOutros(item) {
+  const quantidade = item.outros.length;
+  if (!item.ehPasta) {
+    return 'não abre aqui';
+  }
+  return quantidade === 1 ? '1 não abre aqui' : `${quantidade} não abrem aqui`;
+}
+
+// tempo: soma das durações, já em texto; fica vazio enquanto não chega
+function descreverItem(item, tempo) {
+  const partes = [];
+
+  if (item.ehPasta) {
+    partes.push(contarArquivos(item.aulas.length + item.outros.length));
+  }
+  if (tempo) {
+    partes.push(tempo);
+  }
+  if (item.outros.length) {
+    partes.push(descreverOutros(item));
+  }
+  return partes.join(' · ');
+}
+
+function criarLinhaDaRaiz(curso, item) {
+  const resumo = el('small', { textContent: descreverItem(item, '') });
 
   duracoes(curso).then(tempos => {
-    const segundos = somar(arquivos, tempos);
+    const segundos = somar(item.aulas, tempos);
     if (segundos) {
-      resumo.textContent += ' · ' + horas(segundos);
+      resumo.textContent = descreverItem(item, horas(segundos));
     }
   });
 
   return el('div', { className: 'pasta-linha' },
-    el('span', { textContent: nome }),
+    iconeDoItem(item),
+    el('span', { className: 'nome', textContent: item.nome }),
     resumo);
 }
 
 function criarConteudo(curso, lista) {
-  const grupos = agruparPorPasta(curso, lista);
-  const linhas = [...grupos].map(([nome, arquivos]) => {
-    return criarLinhaDaPasta(curso, nome, arquivos);
-  });
+  const itens = listarRaiz(curso, lista);
+  const linhas = itens.map(item => criarLinhaDaRaiz(curso, item));
 
   return el('div', { className: 'bloco' },
-    el('h2', { textContent: `Conteúdo (${grupos.size})` }),
+    el('h2', { textContent: `Conteúdo (${itens.length})` }),
     ...linhas);
 }
 
 function criarTotal(curso, lista) {
-  const total = el('small', { textContent: `${lista.length} arquivos · calculando duração…` });
+  const quantidade = contarArquivos(lista.length + estado.outros.get(curso).length);
+  const total = el('small', { textContent: `${quantidade} · calculando duração…` });
 
   duracoes(curso).then(tempos => {
-    total.textContent = `${lista.length} arquivos · ${horas(somar(lista, tempos))}`;
+    total.textContent = `${quantidade} · ${horas(somar(lista, tempos))}`;
   });
   return total;
 }

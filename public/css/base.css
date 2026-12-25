@@ -158,6 +158,17 @@ header {
   background: var(--card);
 }
 
+/* enquanto as pastas do curso são lidas */
+.girando .icone {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 #tema {
   display: grid;
   place-items: center;

@@ -1,12 +1,12 @@
 // Decide qual tela mostrar e controla o tema.
-import { el, estado, carregar, info, salvar } from './base/util.js';
+import { el, estado, carregar, recarregarCurso, info, salvar } from './base/util.js';
 import { inicio } from './telas/inicio.js';
 import { arvore } from './aula/arvore.js';
 import { player, soltarVideo } from './aula/player.js';
 import { divisor } from './aula/divisor.js';
 import { icone } from './componentes/icones.js';
 import { atualizarLateral } from './componentes/lateral.js';
-import { titulo } from './base/meta.js';
+import { titulo, esquecerDuracoes } from './base/meta.js';
 import { personalizar } from './curso/personalizar.js';
 import { tela } from './telas/busca.js';
 import { ir } from './base/navegacao.js';
@@ -40,7 +40,34 @@ function criarFerramenta(nome, dica, ativo, aoClicar) {
   return el('button', propriedades, icone(nome));
 }
 
-function mostrarFerramentas(curso) {
+// relerPastas: função que relê a pasta do curso e devolve uma promessa
+function criarBotaoAtualizar(relerPastas) {
+  async function atualizar() {
+    botao.disabled = true;
+    botao.classList.add('girando');
+
+    try {
+      await relerPastas();
+      botao.replaceChildren(icone('certo'));
+      setTimeout(() => botao.replaceChildren(icone('atualizar')), 1500);
+    } catch (erro) {
+      console.warn('Pastas não atualizadas', erro);
+      alert('Não consegui ler a pasta do curso. Confira se o disco está conectado.');
+    }
+
+    botao.classList.remove('girando');
+    botao.disabled = false;
+  }
+
+  const botao = el('button', {
+    className: 'ferramenta',
+    title: 'Atualizar pastas',
+    onclick: atualizar,
+  }, icone('atualizar'));
+  return botao;
+}
+
+function mostrarFerramentas(curso, relerPastas) {
   function favoritar(favorito) {
     info(curso).fav = favorito;
     salvar(curso);
@@ -61,6 +88,7 @@ function mostrarFerramentas(curso) {
   document.getElementById('ferramentas').append(
     criarFerramenta('favorito', 'Favoritar curso', ehFavorito, favoritar),
     criarFerramenta('editar', 'Editar curso', false, editar),
+    criarBotaoAtualizar(relerPastas),
     criarFerramenta('painel', 'Mostrar/esconder lista', listaEscondida, esconderLista));
 }
 
@@ -74,17 +102,72 @@ function escolherAula(lista) {
   return lista.find(chave => !info(chave).visto) || lista[0] || '';
 }
 
+function criarSalaVazia(curso) {
+  const temOutros = estado.outros.get(curso).length > 0;
+  const texto = temOutros
+    ? 'O Studia não abre os arquivos deste curso. Se estiverem compactados, descompacte e '
+      + 'clique em "Atualizar pastas", no topo.'
+    : 'Não encontrei vídeos, PDFs ou imagens na pasta deste curso.';
+
+  return vazio({ simbolo: 'pasta', titulo: 'Nenhuma aula por aqui', texto });
+}
+
 function sala(curso) {
-  const lista = estado.cursos.get(curso);
   const palco = el('section', { className: 'palco' });
-  const primeira = escolherAula(lista);
+  let aulaAberta = escolherAula(estado.cursos.get(curso));
+  let atualizarRodape = () => {};
 
   function abrirAula(chave) {
-    player(palco, chave, menu.marcar);
+    aulaAberta = chave;
+    // "menu" muda quando as pastas são atualizadas, por isso é lido só na hora de marcar
+    atualizarRodape = player(palco, chave, () => menu.marcar());
   }
 
-  const menu = arvore(curso, lista, primeira, abrirAula);
-  mostrarFerramentas(curso);
+  function mostrarAulaAberta() {
+    if (aulaAberta) {
+      abrirAula(aulaAberta);
+    } else {
+      soltarVideo();
+      palco.replaceChildren(criarSalaVazia(curso));
+    }
+  }
+
+  // troca a lista ao lado sem interromper a aula que está aberta
+  function trocarMenu() {
+    const antigo = menu;
+    const rolagem = antigo.nav.scrollTop;
+    const lista = estado.cursos.get(curso);
+
+    menu = arvore(curso, lista, aulaAberta, abrirAula, antigo.pastasAbertas());
+    antigo.nav.replaceWith(menu.nav);
+    menu.nav.scrollTop = rolagem;
+    menu.marcar();
+  }
+
+  async function relerPastas() {
+    await recarregarCurso(curso);
+    esquecerDuracoes(curso);
+    if (!palco.isConnected) {
+      return; // a pessoa já foi para outra tela
+    }
+
+    const lista = estado.cursos.get(curso);
+    if (lista.includes(aulaAberta)) {
+      trocarMenu();
+      atualizarRodape();
+      return;
+    }
+
+    // o arquivo da aula aberta saiu da pasta, ou não havia nenhuma aula antes
+    aoSair(() => {
+      aulaAberta = escolherAula(lista);
+      trocarMenu();
+      mostrarAulaAberta();
+    });
+  }
+
+  let menu = arvore(curso, estado.cursos.get(curso), aulaAberta, abrirAula);
+  mostrarFerramentas(curso, relerPastas);
 
   app.replaceChildren(
     el('div', { className: 'sala' },
@@ -92,16 +175,8 @@ function sala(curso) {
       divisor(),
       menu.nav));
 
-  if (primeira) {
-    abrirAula(primeira);
-    return;
-  }
-
-  palco.replaceChildren(vazio({
-    simbolo: 'pasta',
-    titulo: 'Nenhuma aula por aqui',
-    texto: 'Não encontrei vídeos, PDFs ou imagens na pasta deste curso.',
-  }));
+  menu.marcar();
+  mostrarAulaAberta();
 }
 
 // ---------- escolha da tela ----------

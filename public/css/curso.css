@@ -191,14 +191,22 @@
 
 .pasta-linha {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 10px;
   padding: 8px 0;
   border-top: 1px solid var(--linha);
 }
 
+.pasta-linha .icone {
+  color: var(--fraco);
+}
+
+.pasta-linha .nome {
+  overflow-wrap: anywhere;
+}
+
 .pasta-linha small {
-  white-space: nowrap;
+  text-align: right;
 }
 
 .rodape-importacao {

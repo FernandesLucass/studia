@@ -197,6 +197,17 @@ nav button {
   overflow-wrap: anywhere;
 }
 
+/* arquivo que o Studia não abre: tem o mesmo espaço de uma aula, mas não parece clicável */
+.nao-abre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 15px;
+  color: var(--fraco);
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
 nav details > button {
   width: calc(100% - 28px);
 }

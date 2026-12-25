@@ -115,7 +115,8 @@ function iniciarVideo(video, aula, momento, tocar) {
 
 function proximaAula(chave) {
   const lista = [...estado.cursos.values()].find(aulas => aulas.includes(chave));
-  return lista[lista.indexOf(chave) + 1];
+  // sem lista: o arquivo saiu da pasta enquanto a aula estava aberta
+  return lista?.[lista.indexOf(chave) + 1];
 }
 
 // liga os eventos do vídeo: salvar o progresso, contar o estudo e chamar a próxima lição
@@ -183,6 +184,7 @@ function ligarVideo({ video, chave, aula, momento, tocar, quadro, rodape, mudou,
 
 // ---------- tela da aula ----------
 
+// devolve a função que atualiza os textos e botões quando a lista de aulas do curso muda
 export function player(palco, chave, marcarMenu) {
   soltarVideo();
 
@@ -212,8 +214,9 @@ export function player(palco, chave, marcarMenu) {
     caixa.setAttribute('lang', 'pt-BR');
   }
 
+  let informacoes = cabecalho(chave, midia);
   const rodape = el('div', { className: 'rodape-aula' },
-    cabecalho(chave, midia),
+    informacoes,
     botoes.bloco);
   const quadro = el('div', { className: 'quadro' }, caixa);
   palco.replaceChildren(quadro, rodape);
@@ -237,4 +240,11 @@ export function player(palco, chave, marcarMenu) {
       marcarMenu,
     });
   }
+
+  return () => {
+    const novas = cabecalho(chave, midia);
+    informacoes.replaceWith(novas);
+    informacoes = novas;
+    botoes.atualizar();
+  };
 }

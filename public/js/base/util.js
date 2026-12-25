@@ -2,8 +2,16 @@
 const DIA_EM_MS = 24 * 60 * 60 * 1000;
 
 // cursos: Map de pasta do curso → lista de arquivos · progresso: dados salvos de cada caminho
+// outros: Map de pasta do curso → arquivos que o Studia não abre, como .zip
+// pastas: Map de pasta do curso → nomes das pastas que estão na raiz dele
 // topicos: nomes dos tópicos que podem ser escolhidos
-export const estado = { cursos: new Map(), progresso: {}, topicos: [] };
+export const estado = {
+  cursos: new Map(),
+  outros: new Map(),
+  pastas: new Map(),
+  progresso: {},
+  topicos: [],
+};
 
 // ---------- montagem das telas ----------
 
@@ -93,8 +101,14 @@ export function salvar(chave) {
 }
 
 // "aula 2" vem antes de "aula 10"
-function compararNomes(nomeA, nomeB) {
+export function compararNomes(nomeA, nomeB) {
   return nomeA.localeCompare(nomeB, 'pt', { numeric: true });
+}
+
+function guardarConteudo(curso, { arquivos, outros, pastas }) {
+  estado.cursos.set(curso, arquivos.sort(compararNomes));
+  estado.outros.set(curso, outros);
+  estado.pastas.set(curso, pastas);
 }
 
 // busca os cursos e o progresso e guarda em "estado"
@@ -104,9 +118,21 @@ export async function carregar() {
 
   estado.progresso = progresso;
   estado.topicos = topicos;
-  estado.cursos = new Map(
-    cursos.map(curso => [curso.pasta, curso.arquivos.sort(compararNomes)]),
-  );
+  estado.cursos = new Map();
+  estado.outros = new Map();
+  estado.pastas = new Map();
+  for (const curso of cursos) {
+    guardarConteudo(curso.pasta, curso);
+  }
+}
+
+// Relê a pasta de um curso. O progresso fica como está: a aula aberta ainda está usando ele.
+export async function recarregarCurso(curso) {
+  const resposta = await fetch('/api/arquivos?p=' + encodeURIComponent(curso));
+  if (!resposta.ok) {
+    throw new Error(resposta.status);
+  }
+  guardarConteudo(curso, await resposta.json());
 }
 
 // ---------- datas ----------
