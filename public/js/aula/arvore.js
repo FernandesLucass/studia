@@ -1,6 +1,6 @@
 // Menu lateral: pastas e aulas, iguais às do disco.
 import {
-  el, estado, nomeDe, feitos, info, salvar, compararNomes,
+  el, estado, nomeDe, feitos, info, iniciada, salvar, compararNomes,
 } from '../base/util.js';
 import { icone, iconeDaAula, iconeDoOutro, pular } from '../componentes/icones.js';
 import { aoSair } from '../base/saida.js';
@@ -71,6 +71,11 @@ export function arvore(curso, lista, atual, abrir, abertas = []) {
       textos);
   }
 
+  // já começou a ser vista, ou é a que está aberta agora
+  function emCurso(chave) {
+    return chave === atual || iniciada(chave);
+  }
+
   function criarPasta(nome, caminho) {
     const aulasDaPasta = lista.filter(chave => chave.startsWith(caminho + '/'));
     const outrosDaPasta = outros.filter(arquivo => arquivo.startsWith(caminho + '/'));
@@ -93,9 +98,11 @@ export function arvore(curso, lista, atual, abrir, abertas = []) {
     atualizacoes.push(() => {
       const vistas = feitos(aulasDaPasta);
       const total = aulasDaPasta.length;
+      const completa = vistas === total;
 
       resumo.textContent = `${vistas} de ${total}` + textoDoTempo(aulasDaPasta);
-      pasta.classList.toggle('feito', vistas === total);
+      pasta.classList.toggle('feito', completa);
+      pasta.classList.toggle('em-curso', !completa && aulasDaPasta.some(emCurso));
     });
     return pasta;
   }
@@ -171,9 +178,9 @@ export function arvore(curso, lista, atual, abrir, abertas = []) {
       tempo.textContent = formatarTempo(tempos[chave]);
       duracao.classList.toggle('fav', Boolean(aula?.fav));
 
-      const classeFeito = vista ? 'feito ' : '';
-      const classeAtual = chave === atual ? 'atual' : '';
-      botao.className = classeFeito + classeAtual;
+      botao.classList.toggle('feito', vista);
+      botao.classList.toggle('em-curso', !vista && emCurso(chave));
+      botao.classList.toggle('atual', chave === atual);
     });
     return botao;
   }

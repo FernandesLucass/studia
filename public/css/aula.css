@@ -322,7 +322,7 @@ details[open] > summary > .aberta {
   display: inline-flex;
 }
 
-/* ---------- aulas vistas e favoritas ---------- */
+/* ---------- aulas em curso, vistas e favoritas ---------- */
 
 .feito,
 .feito small {
@@ -332,6 +332,13 @@ details[open] > summary > .aberta {
 nav button.feito,
 nav button.feito small {
   color: var(--fraco);
+}
+
+/* na pasta, só o título muda: as aulas que ainda não começaram não podem herdar o amarelo */
+nav button.em-curso,
+.em-curso > summary,
+.em-curso > summary small {
+  color: var(--em-curso);
 }
 
 .duracao {
